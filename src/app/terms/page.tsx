@@ -382,7 +382,7 @@ export default function TermsPage() {
             <strong>not</strong> automatically convey ownership of the Relay
             gateway fleet or unrelated mesh projects unless a written deal says
             otherwise. See the{" "}
-            <a href="/how-we-run">How we run</a> page for the public statement
+            <a href="/#simple-max">How we run</a> section for the public statement
             in plain language.
           </p>
         </section>

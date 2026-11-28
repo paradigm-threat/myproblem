@@ -9,6 +9,11 @@ type Props = {
   className?: string;
   /** Portrait filenames use `${base}-portrait` pattern unless overridden. */
   portraitBase?: string;
+  /**
+   * When false, skip mobile art-direction to portrait files.
+   * Use for dual layouts that show landscape + portrait side by side.
+   */
+  usePortrait?: boolean;
 };
 
 /**
@@ -23,6 +28,7 @@ export function ThemeArt({
   height,
   className = "section-graphic-img",
   portraitBase,
+  usePortrait = true,
 }: Props) {
   const pBase = portraitBase || `${base}-portrait`;
   const light = `${base}.${ext}`;
@@ -33,7 +39,14 @@ export function ThemeArt({
   return (
     <div className="theme-art">
       <picture className="theme-art-light">
-        <source media="(max-width: 767px)" srcSet={lightP} width={512} height={1024} />
+        {usePortrait ? (
+          <source
+            media="(max-width: 767px)"
+            srcSet={lightP}
+            width={768}
+            height={1024}
+          />
+        ) : null}
         <img
           src={light}
           alt={alt}
@@ -44,7 +57,14 @@ export function ThemeArt({
         />
       </picture>
       <picture className="theme-art-dark">
-        <source media="(max-width: 767px)" srcSet={darkP} width={512} height={1024} />
+        {usePortrait ? (
+          <source
+            media="(max-width: 767px)"
+            srcSet={darkP}
+            width={768}
+            height={1024}
+          />
+        ) : null}
         <img
           src={dark}
           alt={alt}

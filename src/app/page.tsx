@@ -50,7 +50,11 @@ export default function HomePage() {
       <SiteHeader variant="home" />
 
       <main id="main">
-        <section className="hero hero-chat" aria-labelledby="hero-heading" id="room">
+        <section
+          className="hero hero-chat"
+          aria-labelledby="hero-heading"
+          id="room"
+        >
           <div className="hero-bar">
             <div className="site hero-bar-inner">
               <p className="eyebrow">
@@ -73,11 +77,156 @@ export default function HomePage() {
         <VisionStrip />
 
         <div className="site">
+          <section
+            className="relay-promo"
+            id="networkers"
+            aria-labelledby="networkers-heading"
+          >
+            <p className="eyebrow">Relay · Simple Max · Networkers</p>
+            <h2 id="networkers-heading">Be the guy in the chair.</h2>
+            <p className="section-lead">
+              Seen that movie? Remember the guy in the chair—the calm operator
+              keeping everyone connected? Spider-Man made the joke later. If you
+              want to be that person for neighbors nearby (or a cause you already
+              follow), become a <strong>Networker</strong>. Same browsing you
+              already do—organized so it yields meaningful outcomes. (&ldquo;Guy
+              in the chair&rdquo; is unofficial promo shorthand; the product role
+              is Networker.)
+            </p>
+            <div className="relay-promo-duo">
+              <figure className="section-graphic">
+                <ThemeArt
+                  base="/networkers-guy-in-chair"
+                  ext="jpg"
+                  alt="Networker at a desk with headset and dual monitors showing community help dashboards and a local map"
+                  width={1024}
+                  height={576}
+                />
+              </figure>
+              <figure className="section-graphic relay-promo-portrait">
+                <ThemeArt
+                  base="/networkers-guy-in-chair-portrait"
+                  ext="jpg"
+                  usePortrait={false}
+                  alt="Close-up of the Networker in the chair—headset on, command-center smile"
+                  width={768}
+                  height={1024}
+                />
+              </figure>
+            </div>
+            <div className="cta-row">
+              <a className="btn-primary" href="#install">
+                Get the Relay extension
+              </a>
+              <a className="btn-secondary" href="#room">
+                Just asking for help? Jump to the public room
+              </a>
+            </div>
+
+            <h3>How Networkers work</h3>
+            <ol className="steps">
+              <li>
+                <strong>Belong</strong>
+                <p>
+                  You already visit the communities you want to help. Sign into a
+                  few familiar pages—no new audience to build.
+                </p>
+              </li>
+              <li>
+                <strong>Gather</strong>
+                <p>
+                  Use the Relay Chrome extension (primary tool for now): the side
+                  panel reads what is already visible in your session and turns
+                  relevant posts into ticket candidates.
+                </p>
+              </li>
+              <li>
+                <strong>Batch</strong>
+                <p>
+                  Captures land in a private queue. The server scrubs PII,
+                  sanitizes media, and files topics—not raw feed dumps on a
+                  public channel.
+                </p>
+              </li>
+              <li>
+                <strong>Human replies</strong>
+                <p>
+                  After review, clean status updates can return to the origin
+                  networks. People being helped just reply where they already
+                  scroll.
+                </p>
+              </li>
+            </ol>
+
+            <h3>Safety</h3>
+            <ul>
+              <li>Batch intake — not a live firehose</li>
+              <li>Scrub PII (names, phones, streets, payment handles)</li>
+              <li>Sanitize photos; reduce video to choice stills</li>
+              <li>Human or AI review before trim post-back</li>
+              <li>Never auto-post to the origin social network</li>
+              <li>Extension never holds the Bunny storage key</li>
+            </ul>
+
+            <div id="extension" className="networker-tool">
+              <h3 id="extension-heading">
+                The tool: Relay (Chrome extension)
+              </h3>
+              <p>
+                <strong>
+                  For now, this extension is the primary way Networkers gather.
+                </strong>{" "}
+                Install Relay, open the groups you already visit, and gather
+                updates so SI can file topics. Read-only. No automatic posting.
+                Desktop Chrome side panel.
+              </p>
+              <div className="cta-row">
+                <a className="btn-primary" href="#install">
+                  Install steps
+                </a>
+                <a
+                  className="btn-secondary"
+                  href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Relay for Networkers — want to help")}`}
+                >
+                  Email to help
+                </a>
+              </div>
+
+              <div id="install">
+                <h4>Install (load unpacked)</h4>
+                <ol>
+                  <li>
+                    Chrome → <code>chrome://extensions</code> → Developer mode →{" "}
+                    <strong>Load unpacked</strong>
+                  </li>
+                  <li>
+                    Select the <code>extensions/capture</code> folder from the{" "}
+                    <a href="https://github.com/paradigm-threat/myproblem">
+                      MyProblem repo
+                    </a>{" "}
+                    (or a release zip when published)
+                  </li>
+                  <li>
+                    Open a logged-in group page → open the side panel →{" "}
+                    <strong>Refresh / Gather</strong> when the collection is
+                    stale
+                  </li>
+                </ol>
+                <p className="muted">
+                  Leave the tab open while gathering. Never auto-posts. Humans
+                  still paste origin replies when needed.
+                </p>
+              </div>
+            </div>
+          </section>
+
           <section id="businesses" aria-labelledby="businesses-heading">
+            <p className="eyebrow">Local shops · public free · private optional</p>
             <h2 id="businesses-heading">Good businesses are good neighbors.</h2>
             <p className="section-lead">
               Answer questions in your community. Share what you know. Sometimes
-              a helpful conversation becomes paid work.
+              a helpful conversation becomes paid work. Public participation is
+              free.
             </p>
             <figure className="section-graphic">
               <ThemeArt
@@ -87,10 +236,16 @@ export default function HomePage() {
                 height={512}
               />
             </figure>
+            <p>
+              Someone asks why their car makes an unfamiliar sound. A mechanic
+              offers useful guidance in the public room. The person may thank
+              them, leave an optional tip when available, or bring the car in for
+              paid work. No purchased lead and no hiring obligation.
+            </p>
             <div className="cta-row">
-              <Link className="btn-primary" href="/businesses">
-                Are you a business?
-              </Link>
+              <a className="btn-primary" href="#room">
+                Visit the public room
+              </a>
               <a
                 className="btn-secondary"
                 href={BUSINESS_PDF_PATH}
@@ -99,6 +254,51 @@ export default function HomePage() {
               >
                 Business PDF
               </a>
+              <a
+                className="btn-secondary"
+                href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Business interest — MyProblem")}`}
+              >
+                Contact {CONTACT_EMAIL}
+              </a>
+            </div>
+            <p className="disclaimer">
+              Examples are illustrations, not prices or forecasts. See{" "}
+              <Link href="/disclaimers">disclaimers</Link>.
+            </p>
+          </section>
+
+          <section id="investors" aria-labelledby="investors-heading">
+            <p className="eyebrow">Infrastructure · Relay-compatible · posted rules</p>
+            <h2 id="investors-heading">Help build the network.</h2>
+            <p className="section-lead">
+              Free public intelligence needs real infrastructure. Fund capacity
+              or operate a compatible Relay node under publicly posted rules. No
+              promised return.
+            </p>
+            <figure className="section-graphic">
+              <ThemeArt
+                base="/investors"
+                alt="Regional infrastructure on a Relay-compatible mesh with posted public rules"
+                width={1024}
+                height={576}
+              />
+            </figure>
+            <p>
+              Fund capacity without operating it yourself, or host hardware and
+              connect to the wider network. Operators must keep cross-network
+              compatibility based on the Relay Vision—incompatible isolation is
+              not acceptable.
+            </p>
+            <div className="cta-row">
+              <a
+                className="btn-primary"
+                href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Infrastructure participation — MyProblem")}`}
+              >
+                Discuss infrastructure participation
+              </a>
+              <Link className="btn-secondary" href="/rules">
+                Posted rules
+              </Link>
             </div>
           </section>
 
@@ -107,7 +307,8 @@ export default function HomePage() {
             <p className="section-lead">
               Relay enforces a product principle called{" "}
               <strong className="emph">Simple Max</strong> across CleverTree
-              products—not a marketing campaign, a default.
+              products—not a marketing campaign, a default. Public chat and AI
+              stay free. Private chat is the paid lane when it ships.
             </p>
             <ul className="steps" style={{ listStyle: "none", padding: 0 }}>
               <li>
@@ -126,60 +327,28 @@ export default function HomePage() {
                 </p>
               </li>
             </ul>
-          </section>
 
-          <section className="relay-promo" aria-labelledby="networker-heading">
-            <h2 id="networker-heading">
-              Connect people where they already are.
-            </h2>
+            <h3>How we run</h3>
+            <ul>
+              <li>No salaries, and no subscription for public help.</li>
+              <li>
+                Donations welcome for the public utility; people who cannot
+                donate get the same public help.
+              </li>
+              <li>
+                Thorough does not mean slow to notice—daily ops review batch
+                signals and ship updates often the next day.
+              </li>
+            </ul>
             <p>
-              People should not have to join another app to get help. Relay helps
-              Networkers bring useful questions into the public network and carry
-              answers back—shallow, session-bound gather in a real logged-in
-              browser. Not a sales funnel for private premium.
+              <Link href="/rules">Posted rules</Link>
+              {" · "}
+              <Link href="/privacy">Privacy</Link>
+              {" · "}
+              <Link href="/disclaimers">Disclaimers</Link>
+              {" · "}
+              <Link href="/dev">Dev</Link>
             </p>
-            <figure className="section-graphic">
-              <ThemeArt
-                base="/networkers-unify"
-                ext="jpg"
-                portraitBase="/networkers-portrait"
-                alt="Networkers connect existing social groups into collection rooms"
-                width={1024}
-                height={682}
-              />
-            </figure>
-            <div className="cta-row">
-              <Link className="btn-primary" href="/extension">
-                Get to know Relay
-              </Link>
-              <Link className="btn-secondary" href="/networkers">
-                Networker role
-              </Link>
-            </div>
-          </section>
-
-          <section id="investors" aria-labelledby="investors-heading">
-            <h2 id="investors-heading">Help build the network.</h2>
-            <p className="section-lead">
-              Free public intelligence needs real infrastructure. Fund capacity
-              or operate a compatible Relay node under publicly posted rules.
-            </p>
-            <figure className="section-graphic">
-              <ThemeArt
-                base="/investors"
-                alt="Regional infrastructure on a Relay-compatible mesh with posted public rules"
-                width={1024}
-                height={576}
-              />
-            </figure>
-            <div className="cta-row">
-              <Link className="btn-primary" href="/investors">
-                Explore funding and node operation
-              </Link>
-              <Link className="btn-secondary" href="/rules">
-                Posted rules
-              </Link>
-            </div>
           </section>
 
           <section id="lanes" aria-labelledby="lanes-heading">
@@ -212,8 +381,6 @@ export default function HomePage() {
               legal restrictions must be visible. No hidden shadow censorship.
             </p>
             <p>
-              <Link href="/how-we-run">How we run</Link>
-              {" · "}
               <Link href="/rules">Posted rules</Link>
               {" · "}
               <Link href="/privacy">Privacy</Link>
@@ -228,9 +395,6 @@ export default function HomePage() {
               Batch SI on metered providers, driven by posted rules and knowledge.
               Scratch dies with the job; standing memory is only what rules
               write. Public help never requires a card.
-            </p>
-            <p>
-              <Link href="/how-we-run#daily-ops">Daily ops</Link>
             </p>
           </section>
 

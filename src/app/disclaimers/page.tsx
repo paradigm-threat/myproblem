@@ -55,7 +55,7 @@ export default function DisclaimersPage() {
         </ul>
         <p>
           <Link href="/terms">Terms</Link> · <Link href="/privacy">Privacy</Link>{" "}
-          · <Link href="/how-we-run">How we run</Link> ·{" "}
+          · <Link href="/#simple-max">How we run</Link> ·{" "}
           <Link href="/rules">Posted rules</Link>
         </p>
       </main>

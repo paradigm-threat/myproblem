@@ -178,6 +178,34 @@ textarea:focus-visible,
   color: var(--ink);
 }
 
+.nav-links a.is-active,
+.nav-links a[aria-current="true"],
+.nav-panel-list a.is-active,
+.nav-panel-list a[aria-current="true"] {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
+  text-decoration-thickness: 2px;
+  text-decoration-color: var(--mint, #5fd4a4);
+}
+
+main section[id],
+main [id="install"],
+main [id="extension"] {
+  scroll-margin-top: 5.5rem;
+}
+
+.networker-tool {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.networker-tool h3 {
+  margin-top: 0;
+}
+
 .nav-actions {
   display: flex;
   align-items: center;
@@ -1734,7 +1762,7 @@ section h2 {
   border: 1px solid var(--line);
   border-radius: 16px;
   background: var(--bg-elevated);
-  max-width: 40rem;
+  max-width: 48rem;
 }
 
 .relay-promo h2 {
@@ -1745,6 +1773,37 @@ section h2 {
 .relay-promo p {
   color: var(--muted);
   margin: 0 0 1rem;
+}
+
+.relay-promo-duo {
+  display: grid;
+  gap: 0.85rem;
+  margin: 0 0 1.25rem;
+}
+
+.relay-promo-duo .section-graphic {
+  margin-bottom: 0;
+}
+
+/* Portrait companion: desktop only — mobile already gets portrait via ThemeArt swap */
+.relay-promo-portrait {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .relay-promo-duo {
+    grid-template-columns: 1.35fr 0.75fr;
+    align-items: stretch;
+  }
+
+  .relay-promo-portrait {
+    display: block;
+  }
+
+  .relay-promo-portrait .section-graphic-img {
+    height: 100%;
+    object-fit: cover;
+  }
 }
 
 .outbox-queue {

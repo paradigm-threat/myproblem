@@ -3,44 +3,68 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useId, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type MouseEvent,
+} from "react";
 import {
   ChatLauncherBoot,
   SITE_CHAT_BTN_ID,
 } from "@/components/chat/ChatLauncherBoot";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
-type NavItem = { href: string; label: string };
+type NavItem = { href: string; label: string; sectionId: string };
 
-const HOME_LINKS: NavItem[] = [
-  { href: "/businesses", label: "Businesses" },
-  { href: "/investors", label: "Funding" },
-  { href: "/extension", label: "Extension" },
-  { href: "/how-we-run", label: "How we run" },
-  { href: "/#simple-max", label: "Simple Max" },
-  { href: "/dev", label: "Dev" },
+/** Homepage marketing tabs — hash scroll targets only (no separate marketing pages). */
+const HOME_TABS: NavItem[] = [
+  { href: "/#room", label: "Room", sectionId: "room" },
+  { href: "/#networkers", label: "Networkers", sectionId: "networkers" },
+  { href: "/#businesses", label: "Businesses", sectionId: "businesses" },
+  { href: "/#investors", label: "Funding", sectionId: "investors" },
+  { href: "/#simple-max", label: "Simple Max", sectionId: "simple-max" },
 ];
 
-const DEMO_LINKS: NavItem[] = [
-  { href: "/", label: "Home" },
-  { href: "/extension", label: "Extension" },
-  { href: "/how-we-run", label: "How we run" },
-  { href: "/dev", label: "Dev" },
-  { href: "/terms", label: "Terms" },
-  { href: "/privacy", label: "Privacy" },
-];
+/** Sticky header band — section whose top is nearest this line wins. */
+const SPY_OFFSET_PX = 96;
 
 type Props = {
+  /** Kept for call-site compatibility; all marketing nav is hash tabs. */
   variant?: "home" | "demo";
 };
 
-export function SiteHeader({ variant = "home" }: Props) {
+export function SiteHeader(_props: Props = {}) {
   const [open, setOpen] = useState(false);
+  const [activeId, setActiveId] = useState<string>("room");
   const panelId = useId();
   const pathname = usePathname();
-  const links = variant === "demo" ? DEMO_LINKS : HOME_LINKS;
+  const onHome = pathname === "/";
+  const links = HOME_TABS;
   /** Homepage already embeds the room — no second Chat overlay control. */
-  const roomOnPage = pathname === "/";
+  const roomOnPage = onHome;
+  const spyLockUntil = useRef(0);
+
+  const applyActive = useCallback((sectionId: string, updateHash: boolean) => {
+    setActiveId(sectionId);
+    if (updateHash && window.location.hash !== `#${sectionId}`) {
+      history.replaceState(null, "", `/#${sectionId}`);
+    }
+  }, []);
+
+  const scrollToSection = useCallback((sectionId: string) => {
+    const el = document.getElementById(sectionId);
+    if (!el) return;
+    spyLockUntil.current = Date.now() + 500;
+    setActiveId(sectionId);
+    history.replaceState(null, "", `/#${sectionId}`);
+    const scroller = document.scrollingElement || document.documentElement;
+    const top =
+      el.getBoundingClientRect().top + scroller.scrollTop - SPY_OFFSET_PX + 8;
+    scroller.scrollTop = Math.max(0, top);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -56,18 +80,100 @@ export function SiteHeader({ variant = "home" }: Props) {
     };
   }, [open]);
 
+  /* Initial hash + scroll-spy when on homepage */
+  useEffect(() => {
+    if (!onHome) return;
+
+    const sectionIds = HOME_TABS.map((t) => t.sectionId);
+
+    const pickActiveFromScroll = () => {
+      if (Date.now() < spyLockUntil.current) return;
+      // Last section whose top has crossed under the sticky header wins
+      let lastCrossed = sectionIds[0];
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        if (el.getBoundingClientRect().top - SPY_OFFSET_PX <= 8) {
+          lastCrossed = id;
+        }
+      }
+      applyActive(lastCrossed, true);
+    };
+
+    const fromHash = () => {
+      const raw = window.location.hash.replace(/^#/, "");
+      const el = raw ? document.getElementById(raw) : null;
+      if (el) {
+        spyLockUntil.current = Date.now() + 500;
+        setActiveId(raw);
+        const scroller = document.scrollingElement || document.documentElement;
+        const top =
+          el.getBoundingClientRect().top +
+          scroller.scrollTop -
+          SPY_OFFSET_PX +
+          8;
+        scroller.scrollTop = Math.max(0, top);
+      }
+    };
+    fromHash();
+
+    let ticking = false;
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
+        pickActiveFromScroll();
+      });
+    };
+
+    // Capture on document: some hosts don't bubble scroll to window
+    document.addEventListener("scroll", onScroll, {
+      passive: true,
+      capture: true,
+    });
+    window.addEventListener("scroll", onScroll, { passive: true });
+    const interval = window.setInterval(pickActiveFromScroll, 250);
+    pickActiveFromScroll();
+    return () => {
+      document.removeEventListener("scroll", onScroll, true);
+      window.removeEventListener("scroll", onScroll);
+      window.clearInterval(interval);
+    };
+  }, [onHome, applyActive]);
+
   const close = () => setOpen(false);
+
+  const onNavClick = (e: MouseEvent<HTMLAnchorElement>, item: NavItem) => {
+    close();
+    if (onHome) {
+      e.preventDefault();
+      scrollToSection(item.sectionId);
+    }
+  };
+
+  const isActive = (item: NavItem) =>
+    onHome ? activeId === item.sectionId : false;
 
   return (
     <>
-      <header className={`site-header${open ? " is-open" : ""}`}>
+      <header
+        className={`site-header${open ? " is-open" : ""}`}
+        data-active-section={onHome ? activeId : undefined}
+      >
         <div className="site site-header-inner">
           <div className="nav">
             <Link
               className="brand"
-              href="/"
+              href="/#room"
               aria-label="MyProblem.app home"
-              onClick={close}
+              onClick={(e) => {
+                close();
+                if (onHome) {
+                  e.preventDefault();
+                  scrollToSection("room");
+                }
+              }}
             >
               <Image
                 src="/icons/icon-64.png"
@@ -85,15 +191,15 @@ export function SiteHeader({ variant = "home" }: Props) {
               aria-label="Primary"
             >
               {links.map((item) => (
-                <Link
-                  key={item.href + item.label}
-                  href={item.href}
-                  aria-current={
-                    pathname === item.href ? "page" : undefined
-                  }
+                <a
+                  key={item.sectionId}
+                  href={onHome ? `#${item.sectionId}` : item.href}
+                  className={isActive(item) ? "is-active" : undefined}
+                  aria-current={isActive(item) ? "true" : undefined}
+                  onClick={(e) => onNavClick(e, item)}
                 >
                   {item.label}
-                </Link>
+                </a>
               ))}
             </nav>
 
@@ -126,33 +232,20 @@ export function SiteHeader({ variant = "home" }: Props) {
           <nav
             id={panelId}
             className="nav-panel"
-            aria-label="Mobile pages"
+            aria-label="Sections"
             hidden={!open}
           >
             <ul className="nav-panel-list">
-              <li>
-                {roomOnPage ? (
-                  <Link href="/#room" onClick={close}>
-                    Public room
-                  </Link>
-                ) : (
-                  <button
-                    type="button"
-                    className="nav-panel-chat"
-                    onClick={() => {
-                      close();
-                      document.getElementById(SITE_CHAT_BTN_ID)?.click();
-                    }}
-                  >
-                    Open public chat
-                  </button>
-                )}
-              </li>
               {links.map((item) => (
-                <li key={item.href + item.label}>
-                  <Link href={item.href} onClick={close}>
+                <li key={item.sectionId}>
+                  <a
+                    href={onHome ? `#${item.sectionId}` : item.href}
+                    className={isActive(item) ? "is-active" : undefined}
+                    aria-current={isActive(item) ? "true" : undefined}
+                    onClick={(e) => onNavClick(e, item)}
+                  >
                     {item.label}
-                  </Link>
+                  </a>
                 </li>
               ))}
             </ul>

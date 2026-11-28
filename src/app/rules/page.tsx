@@ -45,7 +45,7 @@ export default function RulesPage() {
             <li>
               <strong>MyProblem / Clevertree default</strong> — Georgia and
               Israel pilots; public rooms; see{" "}
-              <Link href="/how-we-run">how we run</Link> and{" "}
+              <Link href="/#simple-max">how we run</Link> and{" "}
               <Link href="/terms">terms</Link>. Full operator rows ship when
               additional nodes join.
             </li>
@@ -56,7 +56,7 @@ export default function RulesPage() {
           Contact{" "}
           <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> to register
           an operator rules record. Related:{" "}
-          <Link href="/investors">funding / node operation</Link>.
+          <Link href="/#investors">funding / node operation</Link>.
         </p>
       </main>
       <SiteFooter />

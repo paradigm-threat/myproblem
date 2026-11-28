@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import { OpenChatButton } from "@/components/chat/OpenChatButton";
 import {
   BUSINESS_PDF_PATH,
   CONTACT_EMAIL,
@@ -25,24 +24,27 @@ export function SiteFooter() {
       <nav className="footer-nav" aria-label="Footer">
         <div className="footer-col">
           <p className="footer-col-label">Use</p>
-          <OpenChatButton className="footer-chat-link">Public room</OpenChatButton>
-          <Link href="/businesses">Businesses</Link>
+          <Link href="/#room">Public room</Link>
+          <Link href="/#businesses">Businesses</Link>
           <span className="footer-muted">Private tickets (planned)</span>
         </div>
         <div className="footer-col">
           <p className="footer-col-label">Connect</p>
-          <Link href="/extension">Extension</Link>
-          <Link href="/investors">Funding</Link>
+          <Link href="/#networkers">Networkers</Link>
+          <Link href="/#install">Relay extension</Link>
+          <Link href="/#investors">Funding</Link>
           <a href="https://clevertree.chat" rel="noopener noreferrer">
             CleverTree Chat
           </a>
         </div>
         <div className="footer-col">
           <p className="footer-col-label">Accountability</p>
-          <Link href="/how-we-run">How we run</Link>
+          <Link href="/#simple-max">Simple Max</Link>
           <Link href="/rules">Posted rules</Link>
           <Link href="/privacy">Privacy</Link>
           <Link href="/disclaimers">Disclaimers</Link>
+          <Link href="/terms">Terms</Link>
+          <Link href="/dev">Dev</Link>
         </div>
       </nav>
       <p className="footer-contact">
