@@ -117,7 +117,9 @@ export function PublicChatShell({
             onClick={() => void openExtension()}
             disabled={opening}
           >
-            {opening ? "Opening…" : "Open Clevertree Chat"}
+            {opening
+              ? "Opening…"
+              : "Extension detected — open Clevertree Chat extension"}
           </button>
         </div>
       </div>

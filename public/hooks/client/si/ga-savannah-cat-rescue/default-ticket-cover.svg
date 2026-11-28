@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="720" viewBox="0 0 480 720">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e8f0e9"/>
+      <stop offset="100%" stop-color="#d9ded6"/>
+    </linearGradient>
+  </defs>
+  <rect width="480" height="720" fill="url(#g)"/>
+  <rect x="48" y="120" width="384" height="480" rx="24" fill="#fffefa" stroke="#225744" stroke-width="4"/>
+  <circle cx="240" cy="300" r="72" fill="#225744" opacity="0.15"/>
+  <path d="M180 310c20-40 100-40 120 0" fill="none" stroke="#225744" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="210" cy="270" r="10" fill="#225744"/>
+  <circle cx="270" cy="270" r="10" fill="#225744"/>
+  <text x="240" y="430" text-anchor="middle" font-family="Lato,Segoe UI,sans-serif" font-size="28" fill="#225744">Ticket</text>
+  <text x="240" y="468" text-anchor="middle" font-family="Lato,Segoe UI,sans-serif" font-size="18" fill="#52645c">Savannah Cat Rescue</text>
+</svg>

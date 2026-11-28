@@ -2,28 +2,32 @@
 
 Session-bound capture + human-approved reply paste for locked social feeds (Nextdoor pilot).
 
-**Networker chat + Refresh UI (canonical):** load unpacked from CleverTree Chat  
-`/home/ari/dev/clevertree-chat/fronts/relay-extension`  
-(shared room component in `fronts/room/`). Do **not** fork a second chat UI here.
+**Networker chat + Gather UI (canonical):** load unpacked from Clevertree Chat  
+`/home/ari/dev/clevertree-chat/fronts/extension` (Options → enable Networker).  
+Shared room: `fronts/room/` (synced into the extension). Do **not** fork a second chat UI here.
 
-This folder still holds the **gather / deep-capture / upload** content-script engine until Relay’s background fully owns those jobs. Product page: [https://myproblem.app/extension](https://myproblem.app/extension)
+This folder still holds the **gather / deep-capture / upload** content-script engine (also copied into Clevertree Chat via `scripts/sync_extension_room.sh`). Product page: [https://myproblem.app/extension](https://myproblem.app/extension)
 
-## Load unpacked (Chrome) — gather-only / legacy panel
+### New-batch consent
 
-1. Open `chrome://extensions`
-2. Enable **Developer mode**
-3. **Preferred:** Load unpacked → `/home/ari/dev/clevertree-chat/fronts/relay-extension`  
-   **Legacy gather Lab UI:** Load unpacked → this folder:  
-   `/home/ari/dev/myproblem/extensions/capture`
-4. Pin **MyProblem X** from the puzzle-piece menu (icon only enables on social hosts — see `lib/social-hosts.js`)
-5. In a normal Chrome window (not the Cursor browser), open Nextdoor **logged in**
-6. Open the group: `https://nextdoor.com/g/z0m2zzlro/` (Savannah Stray Cats)
-7. Use **Fix connection** in the side panel (or F5) so the content script attaches
-8. Click the extension icon on a Nextdoor tab (side panel opens; greyed/hidden on non-social tabs)
-9. Scroll the feed so posts are visible → **Capture this page**
-10. If threads look wrong/empty → **Copy debug for Cursor** → paste into Cursor chat
+After gather, compare `content_hash` to `mpx_last_local_batch_hash`. Same → skip. New → prompt:
 
-After any extension code update: `chrome://extensions` → MyProblem X → **Reload**, then F5 the Nextdoor tab again.
+- Post the inbox link in the public chat (`#ga-savannah-cat-rescue`)
+- Auto upload / post new batches in the future (`mpx_auto_upload_post`)
+
+Upload → `/api/social-capture/upload` (Bunny inbox). Optional post → `[[mp:inbox …]]` on `api.clevertree.chat`.
+
+## Load unpacked (Chrome)
+
+1. Open `chrome://extensions` → Developer mode
+2. **Preferred:** Load unpacked → `/home/ari/dev/clevertree-chat/fronts/extension` → Options → Networker on
+3. **Legacy Lab panel:** Load unpacked → this folder (`extensions/capture`)
+4. In normal Chrome (not the Cursor browser), open Nextdoor **logged in**
+5. Open group: `https://nextdoor.com/g/z0m2zzlro/` (Savannah Stray Cats)
+6. Side panel → **Gather** / **Refresh** (or Lab deep capture)
+7. On a new batch hash, confirm upload + public chat post
+
+After code updates: Reload the extension card, then F5 the Nextdoor tab.
 
 ## Side panel
 

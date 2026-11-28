@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import {
+  harvestObjectId,
   loadLatestMeta,
   putAssetIfNew,
   saveBatchMeta,
@@ -7,9 +8,8 @@ import {
 } from "@/lib/socialCapture/queue";
 
 /**
- * Networker capture batch upload.
- * Dedup key: networker_id + group_key; exact content_hash → already_synced.
- * Newer non-identical → latest-wins (overwrite meta). Assets content-addressed.
+ * Networker capture batch → unified Bunny inbox.
+ * Replace scoped to (networker_id, object_id=harvest-*); exact content_hash → already_synced.
  * Extension never receives BUNNY_STORAGE_API_KEY.
  */
 export async function POST(req: Request) {
@@ -45,6 +45,7 @@ export async function POST(req: Request) {
       "unknown",
   );
   const contentHash = String(batch.content_hash || sha256Hex(batchRaw));
+  const objectId = harvestObjectId(networkerId, groupKey);
 
   const prev = await loadLatestMeta(networkerId, groupKey);
   if (prev && prev.content_hash === contentHash) {
@@ -52,25 +53,38 @@ export async function POST(req: Request) {
       ok: true,
       status: "already_synced",
       content_hash: contentHash,
+      object_id: objectId,
       message: "Exact duplicate — nothing new to queue",
     });
   }
 
-  const assets: Array<{ name: string; sha256: string; path: string; stored: boolean; uri?: string }> =
-    [];
+  const assets: Array<{
+    name: string;
+    sha256: string;
+    path: string;
+    stored: boolean;
+    uri?: string;
+    object_id?: string;
+  }> = [];
   for (const [key, value] of form.entries()) {
     if (key === "batch" || key === "networker_id" || key === "group_key") continue;
     if (!(value instanceof File)) continue;
     const buf = Buffer.from(await value.arrayBuffer());
     const ext = (value.name.split(".").pop() || "bin").toLowerCase();
     try {
-      const up = await putAssetIfNew(buf, ext, value.type || "application/octet-stream");
+      const up = await putAssetIfNew(
+        buf,
+        ext,
+        value.type || "application/octet-stream",
+        { networkerId, objectId: `${objectId}-asset` },
+      );
       assets.push({
         name: value.name || key,
         sha256: up.sha256,
         path: up.path,
         stored: up.stored,
         uri: up.uri,
+        object_id: up.object_id,
       });
     } catch (e) {
       return NextResponse.json(
@@ -90,35 +104,28 @@ export async function POST(req: Request) {
       content_hash: contentHash,
       uploaded_at: new Date().toISOString(),
       batch_json: batchRaw,
+      object_id: objectId,
     });
     return NextResponse.json({
       ok: true,
       status: prev ? "replaced_latest" : "queued",
       content_hash: contentHash,
       previous_hash: prev?.content_hash || null,
+      object_id: meta.object_id,
+      source_user: meta.source_user,
       meta_path: meta.pathname,
+      meta_url: meta.blob_url,
       assets,
       message:
-        "Queued for batch. Never posts to origin social networks from this path.",
+        "Queued for batch via Bunny inbox. Never posts to origin social networks from this path.",
     });
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
-    if (msg === "blob_not_configured") {
-      // Still accept when Bunny assets worked — return soft queue ack without meta persist
-      if (assets.length) {
-        return NextResponse.json({
-          ok: true,
-          status: "assets_only",
-          content_hash: contentHash,
-          assets,
-          warning: "BLOB_READ_WRITE_TOKEN missing — batch meta not persisted",
-        });
-      }
+    if (msg === "bunny_not_configured") {
       return NextResponse.json(
         {
           error: "store_not_configured",
-          message:
-            "Set BLOB_READ_WRITE_TOKEN (and optionally BUNNY_STORAGE_API_KEY) on the server.",
+          message: "Set BUNNY_STORAGE_API_KEY on the server for Networker inbox uploads.",
         },
         { status: 503 },
       );

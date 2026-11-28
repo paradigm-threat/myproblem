@@ -8,7 +8,7 @@ Relay product principle used across CleverTree surfaces (MyProblem, Relay extens
 
 **Max** = full capability without premium unlocks, advertising, or artificial feature gates. Limits exist for capacity and safety—not as a sales funnel.
 
-Site copy SoT: homepage `#simple-max`, glossary on [`/how-we-run`](../src/app/how-we-run/page.tsx).
+Site copy SoT: homepage `#simple-max` (includes folded “how we run” intent).
 
 ## Networker application
 
@@ -27,7 +27,7 @@ Track groups and threads in existing social networks—shallow only. Enough to k
 
 ### The Networker
 
-Networkers run the extension and related tools to keep groups synced by incident and topic. Each gathered post becomes one ticket candidate with an external ref (site, post ID, URL), tagged like `[[nd:group/post]]`.
+Networkers run the extension and related tools to keep groups synced by incident and topic. Each gathered post becomes one ticket candidate with an external ref (site, post ID, URL), tagged like `[[nd:group/post]]`. Site promo may say “guy in the chair” as a light unofficial nod; Options, IRC, and extension UI always say **Networker**.
 
 ### Batch, don't dump
 

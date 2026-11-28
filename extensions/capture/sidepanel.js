@@ -21,9 +21,15 @@
   const ExtId = () => globalThis.MyProblemExternalId;
   const LOOKBACK_KEY = "mpx_lookback_days";
   const LAST_GATHER_KEY = "mpx_last_gather_at";
+  const LAST_LOCAL_HASH_KEY = "mpx_last_local_batch_hash";
+  const AUTO_UPLOAD_POST_KEY = "mpx_auto_upload_post";
   const TRACKED_KEY = "mpx_tracked_pages";
+  const PUBLIC_CHAT_TOPIC = "ga-savannah-cat-rescue";
+  const CHAT_API = "https://api.clevertree.chat/api/chat";
   /** @type {{ url: string, title?: string, tracked_at?: string }[]} */
   let trackedPages = [];
+  let lastLocalBatchHash = null;
+  let autoUploadPost = false;
 
   function setStatus(msg) {
     const el = $("status-line");
@@ -54,11 +60,12 @@
       "gather-success",
       "gather-failed",
       "gather-lookback",
+      "batch-consent",
     ];
     ids.forEach((id) => {
       const el = $(id);
       if (!el) return;
-      const key = id.replace("gather-", "");
+      const key = id === "batch-consent" ? "batch-consent" : id.replace("gather-", "");
       el.hidden = key !== next;
     });
     const lb = $("lookback-plain");
@@ -86,9 +93,16 @@
   }
 
   async function loadGatherPrefs() {
-    const data = await chrome.storage.local.get([LOOKBACK_KEY, LAST_GATHER_KEY]);
+    const data = await chrome.storage.local.get([
+      LOOKBACK_KEY,
+      LAST_GATHER_KEY,
+      LAST_LOCAL_HASH_KEY,
+      AUTO_UPLOAD_POST_KEY,
+    ]);
     if (data[LOOKBACK_KEY] != null) lookbackDays = Number(data[LOOKBACK_KEY]) || null;
     if (data[LAST_GATHER_KEY]) lastGatherAt = Number(data[LAST_GATHER_KEY]) || null;
+    if (data[LAST_LOCAL_HASH_KEY]) lastLocalBatchHash = String(data[LAST_LOCAL_HASH_KEY]);
+    autoUploadPost = !!data[AUTO_UPLOAD_POST_KEY];
     await loadTrackedPages();
     paintTracked();
     const stale =
@@ -267,8 +281,8 @@
     paintCollectionHeader();
     paintRoster();
     paintTracked();
-    const tab = await activeTab();
-    paintTrackButton(tab && tab.url);
+    const active = await activeTab();
+    paintTrackButton(active && active.url);
     paintPageContext();
     paintTopicChips();
     paintRefPreview();
@@ -1318,22 +1332,37 @@
     }
   }
 
-  /** Clear stacked Nextdoor modals by leaving /p/ overlays — go to group feed or hard reload. */
+  /**
+   * Clear stacked Nextdoor post overlays after gather.
+   * Always hard-navigate to the group feed (cache-bust) then bypass-cache reload
+   * so SPA modal stacks from the deep walk are fully gone.
+   */
   async function cleanupNextdoorAfterDeep(tab, source) {
     if (!tab || !tab.id) return;
-    const groupId =
+    let groupId =
       (source && source.group_secure_id) ||
       (batch && batch.source && batch.source.group_secure_id) ||
       null;
+    if (!groupId) {
+      try {
+        const u = tab.url || "";
+        const m = u.match(/\/g\/([^/?#]+)/);
+        if (m) groupId = m[1];
+      } catch (_) {}
+    }
     setStatus("Cleaning up stacked post windows — refreshing Nextdoor…");
     try {
       if (groupId) {
         await chrome.tabs.update(tab.id, {
-          url: "https://nextdoor.com/g/" + groupId + "/",
+          url:
+            "https://nextdoor.com/g/" +
+            groupId +
+            "/?_mpx=" +
+            Date.now(),
         });
-      } else {
-        await chrome.tabs.reload(tab.id, { bypassCache: true });
+        await waitTabComplete(tab.id, 25000);
       }
+      await chrome.tabs.reload(tab.id, { bypassCache: true });
       await waitTabComplete(tab.id, 25000);
     } catch (e) {
       try {
@@ -1436,10 +1465,9 @@
       setStatus(
         "Gathering complete · " +
           lastGatherStats.posts +
-          " posts · packaging for private queue…"
+          " posts · checking batch hash…"
       );
-      await markReady();
-      await uploadBatch();
+      await handlePostGatherUpload();
     }
     await checkConnection({ tryAttach: true });
   }
@@ -1565,6 +1593,170 @@
     }
     setStatus("Upload unavailable");
     return res;
+  }
+
+  async function postInboxLinkToPublicChat(uploadRes) {
+    const body = uploadRes && uploadRes.response;
+    const objectId =
+      (body && (body.object_id || body.id)) ||
+      (batch && batch.content_hash) ||
+      "";
+    const url =
+      (body && (body.meta_url || body.url || (body.urls && body.urls[0]))) ||
+      "";
+    const marker = objectId
+      ? `[[mp:inbox id=${objectId} kind=networker${url ? " url=" + url : ""}]]`
+      : url
+        ? `[[mp:inbox kind=networker url=${url}]]`
+        : "";
+    if (!marker) {
+      setStatus("Uploaded, but no inbox link to post");
+      return { ok: false, error: "no_inbox_link" };
+    }
+    const text =
+      "Networker harvest ready (" +
+      ((batch && batch.stats && batch.stats.ticket_count) || 0) +
+      " topics) " +
+      marker;
+    try {
+      const visitor =
+        visitorId &&
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+          visitorId
+        )
+          ? visitorId
+          : crypto.randomUUID();
+      const res = await fetch(CHAT_API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "submit",
+          topic: PUBLIC_CHAT_TOPIC,
+          body: text,
+          visitor: visitor,
+          name: "networker",
+          source: "extension",
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        return { ok: false, error: data.error || "chat_" + res.status };
+      }
+      return { ok: true, data };
+    } catch (e) {
+      return { ok: false, error: String(e && e.message ? e.message : e) };
+    }
+  }
+
+  function showBatchConsentPrompt() {
+    return new Promise((resolve) => {
+      const lead = $("batch-consent-lead");
+      const hashEl = $("batch-consent-hash");
+      if (lead) {
+        lead.textContent =
+          "This gather looks new compared to your last local batch. Is it okay to upload and post the link in the public chat?";
+      }
+      if (hashEl) {
+        hashEl.hidden = false;
+        hashEl.textContent =
+          "Hash " +
+          String((batch && batch.content_hash) || "?").slice(0, 16) +
+          (lastLocalBatchHash
+            ? " · previous " + String(lastLocalBatchHash).slice(0, 16)
+            : " · no previous local hash");
+      }
+      const postCb = $("consent-post-public");
+      const autoCb = $("consent-auto-future");
+      if (postCb) postCb.checked = true;
+      if (autoCb) autoCb.checked = !!autoUploadPost;
+      setGatherState("batch-consent");
+
+      const yes = $("btn-consent-yes");
+      const no = $("btn-consent-no");
+      function done(confirmed) {
+        if (yes) yes.onclick = null;
+        if (no) no.onclick = null;
+        resolve({
+          confirmed: !!confirmed,
+          postPublic: !!(postCb && postCb.checked),
+          autoFuture: !!(autoCb && autoCb.checked),
+        });
+      }
+      if (yes) yes.onclick = () => done(true);
+      if (no) no.onclick = () => done(false);
+    });
+  }
+
+  async function rememberLocalHash() {
+    if (!batch || !batch.content_hash) return;
+    lastLocalBatchHash = batch.content_hash;
+    await chrome.storage.local.set({
+      [LAST_LOCAL_HASH_KEY]: lastLocalBatchHash,
+    });
+  }
+
+  async function handlePostGatherUpload() {
+    await refresh();
+    const hash = (batch && batch.content_hash) || "";
+    if (!hash) {
+      setStatus("Gathering complete · no batch hash — skip upload");
+      setGatherState("success");
+      return;
+    }
+    if (lastLocalBatchHash && hash === lastLocalBatchHash) {
+      setStatus(
+        "Gathering complete · same as last local batch (" +
+          hash.slice(0, 12) +
+          ") — nothing new to upload"
+      );
+      setGatherState("success");
+      return;
+    }
+
+    let consent = {
+      confirmed: true,
+      postPublic: true,
+      autoFuture: autoUploadPost,
+    };
+    if (!autoUploadPost) {
+      consent = await showBatchConsentPrompt();
+      if (!consent.confirmed) {
+        setStatus("Upload skipped — batch kept locally");
+        setGatherState("success");
+        await rememberLocalHash();
+        return;
+      }
+      if (consent.autoFuture) {
+        autoUploadPost = true;
+        await chrome.storage.local.set({ [AUTO_UPLOAD_POST_KEY]: true });
+      }
+    }
+
+    await markReady();
+    setStatus("Uploading new batch to Bunny inbox…");
+    const up = await uploadBatch();
+    await rememberLocalHash();
+    if (!up || !up.ok) {
+      setGatherState("success");
+      return;
+    }
+    if (consent.postPublic) {
+      setStatus("Uploaded · posting inbox link to public chat…");
+      const posted = await postInboxLinkToPublicChat(up);
+      if (posted.ok) {
+        setStatus(
+          "Uploaded + posted inbox link to #" + PUBLIC_CHAT_TOPIC
+        );
+      } else {
+        setStatus(
+          "Uploaded, but public chat post failed: " +
+            (posted.error || "unknown")
+        );
+      }
+    } else {
+      setStatus("Uploaded to inbox (not posted to public chat)");
+    }
+    setGatherState("success");
   }
 
   async function uploadStub() {

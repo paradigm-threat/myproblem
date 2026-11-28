@@ -1223,20 +1223,21 @@
     );
   }
 
-  /** Backup refresh — side panel also navigates to the group feed after deep walk. */
+  /**
+   * Wipe stacked Nextdoor post overlays after gather.
+   * Soft assign to the same /g/ URL is not enough (SPA keeps modals).
+   * Prefer hard navigation to the group feed with a cache-bust, else reload.
+   */
   function schedulePageRefresh(reason) {
     setTimeout(() => {
       try {
-        // Prefer leaving /p/ stacked overlays by going to the group if we can
-        const g = location.pathname.match(/\/g\/([^/?#]+)/);
-        const fromPost = /\/p\//i.test(location.pathname);
-        if (fromPost && !g) {
-          // Last-resort: hard reload current URL (side panel should replace with /g/)
-          location.reload();
-          return;
-        }
-        if (g) {
-          location.assign(location.origin + "/g/" + g[1] + "/");
+        const g =
+          location.pathname.match(/\/g\/([^/?#]+)/) ||
+          (document.referrer || "").match(/\/g\/([^/?#]+)/);
+        if (g && g[1]) {
+          location.replace(
+            location.origin + "/g/" + g[1] + "/?_mpx=" + Date.now()
+          );
           return;
         }
         location.reload();
@@ -1245,7 +1246,7 @@
           location.reload();
         } catch (_) {}
       }
-    }, 300);
+    }, 200);
   }
 
   async function waitForDetail(ms) {
@@ -1327,6 +1328,11 @@
           notes: String(e && e.message ? e.message : e),
         });
       }
+      debug.push({
+        reason: "page_refresh_scheduled",
+        notes: "Reloading Nextdoor after detail-only gather to clear overlays",
+      });
+      schedulePageRefresh("deep_detail_only");
       return {
         source,
         threads: finalThreads,
@@ -1338,6 +1344,7 @@
           mode: "detail",
           deep: true,
           media_stored: mediaStored,
+          page_refresh: true,
           debug_entries: debug.length,
           logged_out_guess: false,
         },

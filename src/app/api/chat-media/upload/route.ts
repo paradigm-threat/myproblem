@@ -1,16 +1,17 @@
 import { NextResponse } from "next/server";
-import { createHash } from "crypto";
 import { resolveChannel, normalizeChannelSlug } from "@/lib/chat/channels";
+import {
+  deriveSourceUser,
+  formatInboxMarker,
+  putInboxObject,
+} from "@/lib/inbox/bunny";
 
-const MAX_BYTES = 40 * 1024 * 1024; // 40 MB
-
-function sha256Hex(buf: Buffer): string {
-  return createHash("sha256").update(buf).digest("hex");
-}
+const MAX_BYTES = 40 * 1024 * 1024;
 
 /**
- * Server-side Bunny upload for public-room speak/video.
- * Returns a public CDN URL to paste into IRC. Key never leaves the server.
+ * Server-side Bunny inbox upload for public-room speak/video.
+ * Path: inbox/chat/{source_user}/{object_id}/…
+ * Key never leaves the server.
  */
 export async function POST(req: Request) {
   const contentType = req.headers.get("content-type") || "";
@@ -30,54 +31,61 @@ export async function POST(req: Request) {
   const channelSlug = normalizeChannelSlug(String(form.get("channel") || ""));
   const ch = resolveChannel(channelSlug);
   const kind = String(form.get("kind") || "file").slice(0, 32);
+  const visitor = String(
+    form.get("visitor") || req.headers.get("x-visitor-id") || "",
+  ).trim();
+  const objectId = String(form.get("object_id") || "").trim();
 
   const buf = Buffer.from(await file.arrayBuffer());
-  const sha = sha256Hex(buf);
-  const ext =
-    (file.name.split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g, "") ||
-    "bin";
+  const sourceUser = deriveSourceUser({ visitor, kind: "chat" });
 
-  const bunnyKey = process.env.BUNNY_STORAGE_API_KEY?.trim();
-  const zone = process.env.BUNNY_STORAGE_ZONE?.trim() || "myproblem-stills";
-  const host = process.env.BUNNY_STORAGE_HOST?.trim() || "storage.bunnycdn.com";
-  const cdnBase =
-    process.env.BUNNY_CDN_BASE?.trim().replace(/\/$/, "") ||
-    "https://myproblem-stills.b-cdn.net";
+  const result = await putInboxObject({
+    data: buf,
+    filename: file.name || `upload.${kind}`,
+    contentType: file.type || "application/octet-stream",
+    kind: "chat",
+    sourceUser,
+    objectId: objectId || undefined,
+  });
 
-  if (!bunnyKey) {
+  if (!result.ok) {
+    const status =
+      result.error === "file_too_large"
+        ? 413
+        : result.error === "bunny_not_configured"
+          ? 503
+          : result.error.startsWith("bunny_upload")
+            ? 502
+            : 400;
     return NextResponse.json(
       {
-        error: "bunny_not_configured",
+        error: result.error,
         message:
-          "Set BUNNY_STORAGE_API_KEY on the server to upload speak/video notes.",
+          result.error === "bunny_not_configured"
+            ? "Set BUNNY_STORAGE_API_KEY on the server to upload speak/video notes."
+            : undefined,
       },
-      { status: 503 },
+      { status },
     );
   }
 
-  const bunnyPath = `chat-public/${ch.slug}/${sha}.${ext}`;
-  const putRes = await fetch(`https://${host}/${zone}/${bunnyPath}`, {
-    method: "PUT",
-    headers: {
-      AccessKey: bunnyKey,
-      "Content-Type": file.type || "application/octet-stream",
-    },
-    body: new Uint8Array(buf),
-  });
-  if (!putRes.ok && putRes.status !== 201) {
-    return NextResponse.json(
-      { error: `bunny_upload_${putRes.status}` },
-      { status: 502 },
-    );
-  }
-
-  const url = `${cdnBase}/${bunnyPath}`;
   return NextResponse.json({
     ok: true,
-    url,
-    path: bunnyPath,
-    sha256: sha,
+    url: result.url,
+    path: result.path,
+    paths: result.paths,
+    urls: result.urls,
+    sha256: result.sha256,
     kind,
     channel: ch.ircChannel,
+    object_id: result.object_id,
+    source_user: result.source_user,
+    replaced: result.replaced,
+    marker_inbox: formatInboxMarker({
+      objectId: result.object_id,
+      url: result.url,
+      kind: "chat",
+      sourceUser: result.source_user,
+    }),
   });
 }

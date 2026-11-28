@@ -10,6 +10,12 @@
 | Place KB | `myproblem-kb/georgia/services/community-animals/` |
 | Alias | Former channel id `savannah-stray-cats` |
 | Status | Collection live — group roster + topic union; **no post catalog** |
+| SI board | [`savannah-cat-rescue/si-tickets.md`](./savannah-cat-rescue/si-tickets.md) |
+| SI panel (public) | `/hooks/client/si/ga-savannah-cat-rescue/panel.md` + `tickets.json` |
+
+## SI tickets
+
+Open help tickets float at the top of the board and in the SI carousel. Closed sink to the bottom, then drop on the next confirmed batch pass. Carousel covers: harvest still when usable, else `default-ticket-cover.svg`. Templates are human-paste only.
 
 ## Motivation
 

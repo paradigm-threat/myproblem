@@ -7,7 +7,7 @@
 | Lane | What may leave the device / session | Scrub where? | Public tip links |
 |---|---|---|---|
 | **Realtime intake** (APK / web coach SEND) | **Stills only** (+ audio for ASR). **No video upload** on the live path. | On-device gate (unique/worthy frames) + **Batch scrub** before public | Choice stills only |
-| **Deferred / social / Bunny inbox** | **Any file type** (video, audio, still, other) into Intake cache or private Bunny inbox | **Batch only** — no client scrub for internet-sourced media (bandwidth) | Choice stills only; unused video/audio/raw deleted |
+| **Deferred / social / Bunny inbox** | **Any file type** (video, audio, still, other) into the **unified Bunny inbox** (`inbox/{kind}/{source_user}/{object_id}/…`) | **Batch only** — no client scrub for internet-sourced media (bandwidth) | Choice stills only; unused video/audio/raw deleted |
 
 Realtime avoids video because live hardware is small. Batch (Phase 1 Cursor / Phase 2 CPU + providers — [`batch-phases.md`](./batch-phases.md) · [`providers-ai.md`](./providers-ai.md)) may take its time: provider video/VL, pick unique frames, scrub, then publish stills via the repo’s **Bunny upload source**.
 
@@ -16,8 +16,9 @@ Realtime avoids video because live hardware is small. Batch (Phase 1 Cursor / Ph
 | Rule | Detail |
 |------|--------|
 | Device / session is master until upload | Realtime: audio/preview stay on phone. Social: MyProblem X may download what the logged-in browser can already fetch into a **local** batch sidecar. |
-| Upload = queue fuel | Evidence POST / social upload lands as **cache or private inbox** — not a public CDN link. |
-| Batch reads inbox | Vision / ASR / **`media_frame_select`** (video) process temp files. |
+| Upload = queue fuel | Speak/video, Networker harvests, and SI artifacts land in the **same Bunny inbox**; room markers / host index reference them. Raw bytes never enter git. |
+| Per-user replace | Updates keyed by `(source_user, object_id)` only — one Networker/visitor cannot clobber another’s object. |
+| Batch reads inbox | Vision / ASR / **`media_frame_select`** (video) process Bunny URLs + host `inbox-index`. |
 | Batch links CDN | Only Batch calls `POST /api/tickets/:id/choice-media` with final `choice_ids` + `confirm_scrubbed: true`. That path uploads **choice stills** to Bunny and writes CDN URIs onto the tip. |
 | Unused deleted | Still bytes not in `choice_ids`, and **video/audio/raw** sources Batch will not keep, are purged (cache + Bunny inbox). |
 | Audio purge after ASR | After ASR `done`, Intake deletes the audio temp file and clears `evidence.uri` (unless Batch explicitly keeps a derivative). |
@@ -41,19 +42,20 @@ APK / light AI: clear + unique frame
 ## Deferred video / social media flow
 
 ```
-MyProblem X (or other deferred upload)
-   → local download (session can already see the bytes)
-   → Upload multipart → Intake cache / private Bunny inbox
-        Evidence kind: video | audio | still | other
-   → Batch job media_frame_select (video) / asr / vision
-   → Pick minimal unique frames (e.g. one clear cat frame; drop blurry dupes)
-   → Scrub people/plates/streets when required; subject animals/objects may stay
-   → POST /choice-media { choice_ids, confirm_scrubbed: true }
-   → Public tip links still CDNs only
+MyProblem X / Networker / room speak-video / SI emitters
+   → local download when needed (session can already see the bytes)
+   → POST /api/inbox/upload or /api/social-capture/upload or /api/chat-media/upload
+        → Bunny inbox/{chat|networker|si|batch}/{source_user}/{object_id}/…
+        → host inbox-index upsert (chat-host)
+   → optional room marker [[mp:inbox id=…]] / [[mp:media …]]
+   → Batch job media_frame_select (video) / asr / vision / claim drain
+   → Pick minimal unique frames; scrub when required
+   → POST /choice-media { choice_ids, confirm_scrubbed: true } (tips)
+      or comments SoT refs only (debate board)
    → Delete unused video/audio/raw inbox objects
 ```
 
-Destination SoT is **per tip repo** (`regions/georgia|israel|fixit/media-upload.json`). One shared Bunny zone for now; each repo sets `path_prefix`. API key: Intake secret `BUNNY_STORAGE_API_KEY` only — **never** in the browser extension.
+One shared Bunny zone; path convention is per-`(kind, source_user, object_id)`. Tip repos may still set `path_prefix` for **curated** choice stills. API key: `BUNNY_STORAGE_API_KEY` only — **never** in the browser extension.
 
 ## Tip Evidence shape
 

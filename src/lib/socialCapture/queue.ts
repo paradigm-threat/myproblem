@@ -1,151 +1,177 @@
-import { createHash } from "node:crypto";
-import { put, list, del } from "@vercel/blob";
-
-const PREFIX = "social-capture";
+import { createHash, randomUUID } from "node:crypto";
+import {
+  deriveSourceUser,
+  putInboxObject,
+  sha256Hex,
+} from "@/lib/inbox/bunny";
 
 export type CaptureBatchMeta = {
   networker_id: string;
   group_key: string;
+  object_id: string;
   content_hash: string;
   blob_url: string;
   uploaded_at: string;
   pathname: string;
+  source_user: string;
 };
 
-function metaPath(networkerId: string, groupKey: string) {
+function objectIdForGroup(networkerId: string, groupKey: string): string {
   const safeN = networkerId.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 64) || "anon";
-  const safeG = createHash("sha256").update(groupKey).digest("hex").slice(0, 24);
-  return `${PREFIX}/meta/${safeN}/${safeG}.json`;
+  const g = createHash("sha256").update(groupKey).digest("hex").slice(0, 24);
+  return `harvest-${safeN}-${g}`;
 }
 
-function assetPath(sha256: string, ext: string) {
-  const safe = sha256.replace(/[^a-f0-9]/gi, "").toLowerCase();
-  const e = (ext || "bin").replace(/^\./, "").replace(/[^a-z0-9]+/gi, "") || "bin";
-  return `${PREFIX}/assets/${safe}.${e}`;
-}
+export { sha256Hex };
 
-export function sha256Hex(buf: Buffer | Uint8Array | string) {
-  return createHash("sha256").update(buf).digest("hex");
-}
-
+/**
+ * Load prior meta from Bunny CDN path if present (best-effort HEAD/GET).
+ * Replace is keyed by (networker_id, object_id) — not a shared global file.
+ */
 export async function loadLatestMeta(
   networkerId: string,
   groupKey: string,
 ): Promise<CaptureBatchMeta | null> {
-  const token = process.env.BLOB_READ_WRITE_TOKEN;
-  if (!token) return null;
-  const pathname = metaPath(networkerId, groupKey);
+  const bunnyKey = process.env.BUNNY_STORAGE_API_KEY?.trim();
+  const zone = process.env.BUNNY_STORAGE_ZONE?.trim() || "myproblem-stills";
+  const host = process.env.BUNNY_STORAGE_HOST?.trim() || "storage.bunnycdn.com";
+  const cdnBase =
+    process.env.BUNNY_CDN_BASE?.trim().replace(/\/$/, "") ||
+    "https://myproblem-stills.b-cdn.net";
+  if (!bunnyKey) return null;
+
+  const sourceUser = deriveSourceUser({ networkerId, kind: "networker" });
+  const objectId = objectIdForGroup(networkerId, groupKey);
+  const pathname = `inbox/networker/${sourceUser}/${objectId}/meta.json`;
   try {
-    const { blobs } = await list({ prefix: pathname, limit: 1, token });
-    const hit = blobs.find((b) => b.pathname === pathname) || blobs[0];
-    if (!hit?.url) return null;
-    const res = await fetch(hit.url, { cache: "no-store" });
-    if (!res.ok) return null;
-    return (await res.json()) as CaptureBatchMeta;
+    const res = await fetch(`${cdnBase}/${pathname}`, { cache: "no-store" });
+    if (!res.ok) {
+      // Fallback: storage origin
+      const origin = await fetch(`https://${host}/${zone}/${pathname}`, {
+        headers: { AccessKey: bunnyKey },
+        cache: "no-store",
+      });
+      if (!origin.ok) return null;
+      const data = (await origin.json()) as CaptureBatchMeta & {
+        batch?: unknown;
+      };
+      return {
+        networker_id: data.networker_id || networkerId,
+        group_key: data.group_key || groupKey,
+        object_id: data.object_id || objectId,
+        content_hash: data.content_hash || "",
+        blob_url: data.blob_url || `${cdnBase}/${pathname}`,
+        uploaded_at: data.uploaded_at || "",
+        pathname,
+        source_user: data.source_user || sourceUser,
+      };
+    }
+    const data = (await res.json()) as CaptureBatchMeta;
+    return {
+      networker_id: data.networker_id || networkerId,
+      group_key: data.group_key || groupKey,
+      object_id: data.object_id || objectId,
+      content_hash: data.content_hash || "",
+      blob_url: data.blob_url || `${cdnBase}/${pathname}`,
+      uploaded_at: data.uploaded_at || "",
+      pathname,
+      source_user: data.source_user || sourceUser,
+    };
   } catch {
     return null;
   }
 }
 
 export async function saveBatchMeta(
-  meta: Omit<CaptureBatchMeta, "pathname" | "blob_url"> & { batch_json: string },
+  meta: Omit<CaptureBatchMeta, "pathname" | "blob_url" | "object_id" | "source_user"> & {
+    batch_json: string;
+    object_id?: string;
+  },
 ): Promise<CaptureBatchMeta> {
-  const token = process.env.BLOB_READ_WRITE_TOKEN;
-  if (!token) {
-    throw new Error("blob_not_configured");
-  }
-  const pathname = metaPath(meta.networker_id, meta.group_key);
+  const sourceUser = deriveSourceUser({
+    networkerId: meta.networker_id,
+    kind: "networker",
+  });
+  const objectId =
+    meta.object_id || objectIdForGroup(meta.networker_id, meta.group_key);
   const body = JSON.stringify({
     networker_id: meta.networker_id,
     group_key: meta.group_key,
+    object_id: objectId,
+    source_user: sourceUser,
     content_hash: meta.content_hash,
     uploaded_at: meta.uploaded_at,
     batch: JSON.parse(meta.batch_json),
   });
-  const blob = await put(pathname, body, {
-    access: "private",
+  const put = await putInboxObject({
+    data: Buffer.from(body, "utf8"),
+    filename: "meta.json",
     contentType: "application/json",
-    token,
-    allowOverwrite: true,
+    kind: "networker",
+    sourceUser,
+    objectId,
+    alsoBlob: false,
   });
+  if (!put.ok) {
+    throw new Error(put.error);
+  }
   return {
     networker_id: meta.networker_id,
     group_key: meta.group_key,
+    object_id: objectId,
     content_hash: meta.content_hash,
     uploaded_at: meta.uploaded_at,
-    blob_url: blob.url,
-    pathname,
+    blob_url: put.url,
+    pathname: put.path,
+    source_user: sourceUser,
   };
 }
 
-export async function deleteOlderBatchMeta(pathname: string) {
-  const token = process.env.BLOB_READ_WRITE_TOKEN;
-  if (!token || !pathname) return;
-  try {
-    await del(pathname, { token });
-  } catch {
-    /* latest-wins overwrite already replaces */
-  }
+export async function deleteOlderBatchMeta(_pathname: string) {
+  /* Bunny object replace overwrites the same (source_user, object_id) path. */
 }
 
-/** Content-addressed asset: skip PUT if hash already present. */
+/** Content-addressed asset under inbox/networker/{user}/{object_id}/ + blob/sha. */
 export async function putAssetIfNew(
   bytes: Buffer,
   ext: string,
   contentType: string,
-): Promise<{ sha256: string; path: string; stored: boolean; uri?: string }> {
+  opts?: { networkerId?: string; objectId?: string },
+): Promise<{ sha256: string; path: string; stored: boolean; uri?: string; object_id?: string }> {
   const sha256 = sha256Hex(bytes);
-  const path = assetPath(sha256, ext);
-  const token = process.env.BLOB_READ_WRITE_TOKEN;
-  const bunnyKey = process.env.BUNNY_STORAGE_API_KEY?.trim();
-  const zone = process.env.BUNNY_STORAGE_ZONE?.trim() || "myproblem-stills";
-  const host = process.env.BUNNY_STORAGE_HOST?.trim() || "storage.bunnycdn.com";
-
-  if (bunnyKey) {
-    const bunnyPath = `social-inbox/${sha256}.${(ext || "bin").replace(/^\./, "")}`;
-    const head = await fetch(`https://${host}/${zone}/${bunnyPath}`, {
-      method: "HEAD",
-      headers: { AccessKey: bunnyKey },
-    });
-    if (head.ok) {
-      return {
-        sha256,
-        path: bunnyPath,
-        stored: false,
-        uri: `https://${host}/${zone}/${bunnyPath}`,
-      };
-    }
-    const putRes = await fetch(`https://${host}/${zone}/${bunnyPath}`, {
-      method: "PUT",
-      headers: {
-        AccessKey: bunnyKey,
-        "Content-Type": contentType || "application/octet-stream",
-      },
-      body: new Uint8Array(bytes),
-    });
-    if (!putRes.ok) {
-      throw new Error(`bunny_upload_${putRes.status}`);
-    }
-    return {
-      sha256,
-      path: bunnyPath,
-      stored: true,
-      uri: `https://${host}/${zone}/${bunnyPath}`,
-    };
-  }
-
-  if (!token) {
-    return { sha256, path, stored: false };
-  }
-  const { blobs } = await list({ prefix: path, limit: 1, token });
-  if (blobs.some((b) => b.pathname === path)) {
-    return { sha256, path, stored: false, uri: blobs[0]?.url };
-  }
-  const blob = await put(path, bytes, {
-    access: "private",
-    contentType: contentType || "application/octet-stream",
-    token,
-    allowOverwrite: false,
+  const sourceUser = deriveSourceUser({
+    networkerId: opts?.networkerId || "anon",
+    kind: "networker",
   });
-  return { sha256, path, stored: true, uri: blob.url };
+  const objectId = opts?.objectId || `asset-${sha256.slice(0, 24)}`;
+  const e = (ext || "bin").replace(/^\./, "").replace(/[^a-z0-9]+/gi, "") || "bin";
+
+  const put = await putInboxObject({
+    data: bytes,
+    filename: `${sha256}.${e}`,
+    contentType: contentType || "application/octet-stream",
+    kind: "networker",
+    sourceUser,
+    objectId,
+    alsoBlob: true,
+  });
+  if (!put.ok) {
+    throw new Error(put.error);
+  }
+  return {
+    sha256,
+    path: put.path,
+    stored: true,
+    uri: put.url,
+    object_id: put.object_id,
+  };
+}
+
+/** Mint a stable harvest object id for a networker+group (replace scope). */
+export function harvestObjectId(networkerId: string, groupKey: string): string {
+  return objectIdForGroup(networkerId, groupKey);
+}
+
+export function mintObjectId(): string {
+  return randomUUID();
 }

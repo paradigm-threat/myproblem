@@ -1,6 +1,6 @@
 # Relay — MyProblem capture extension
 
-**Public page:** [https://myproblem.app/extension](https://myproblem.app/extension)  
+**Public page:** [https://myproblem.app/#extension](https://myproblem.app/#extension)  
 **Networker UI (canonical):** CleverTree Chat [`fronts/relay-extension/`](../../clevertree-chat/fronts/relay-extension/) + shared room [`fronts/room/`](../../clevertree-chat/fronts/room/)  
 **Gather engine (this repo):** [`extensions/capture/`](../extensions/capture/) — content scripts / Lab until Relay background owns gather end-to-end  
 **Design kits:** `clevertree-chat/design/{relay-ui-kit,clevertree-kit}/`  
@@ -73,6 +73,6 @@ External ids: [`../content/channels/EXTERNAL_ID.md`](../content/channels/EXTERNA
 
 See [`social-group-monitor.md`](./social-group-monitor.md) export `v1`. Each post is one ticket unit with `external_ref`.
 
-### Media download
+### Media download / upload
 
-Session media may be stored locally for batch packaging; batch picks useful stills for public tips ([`ephemeral-media.md`](./ephemeral-media.md)).
+Session media may be stored locally for batch packaging. Lab **Upload** goes to `POST /api/social-capture/upload` → unified Bunny **inbox** (`inbox/networker/{nw:id}/{object_id}/…`). Replace is scoped to that Networker’s `object_id` (harvest group key) — never another user’s prefix. Optional room marker `[[mp:inbox id=…]]`. Batch alone promotes curated stills/refs; raw harvest bytes never enter git ([`ephemeral-media.md`](./ephemeral-media.md) · Clevertree [`intake-queue.md`](../../clevertree-chat/docs/intake-queue.md)).

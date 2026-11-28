@@ -35,7 +35,7 @@ flowchart LR
 
 - Prefer **cheap** models (e.g. Groq Scout / 8B class, Bedrock Haiku) for gray-zone spam, short verdicts, first-pass summaries.
 - Escalate or **switch** when confidence is low or eval shows underperformance (Sonnet / stronger VL / native video APIs).
-- Track **$/request** (tokens × list price or provider invoice fields). Surface after successful work. Public AI stays free; cost is covered by donations and (later) private-chat revenue ([`../src/app/how-we-run/page.tsx`](../src/app/how-we-run/page.tsx) intent — no tip-push on the homepage).
+- Track **$/request** (tokens × list price or provider invoice fields). Surface after successful work. Public AI stays free; cost is covered by donations and (later) private-chat revenue (homepage `#simple-max` intent — no tip-push on the homepage).
 - Recipes and preferred models live in public KB escalate docs — not in model weights.
 
 ### Groq free tier → Bedrock failover (text SI)
@@ -64,7 +64,7 @@ Ops: `action=drain_investigate`, `action=quota_status`. Deny replies: `SI: inves
 
 **Reply handling (today):** `SI investigate:` lines are **in-channel chat only** (WS + IRC log). They are **not** auto-parsed into debate keys, counters, or tickets — humans (or a later batch/Cursor pass) act on them. Structured headings: `Topics` / `Hurdles` / `Abuse` / `Ask`. CPU `abuse_cues` hint spam/scam/harassment into the prompt; classify files obvious abuse under `other` (not a new key). Prefer `max_tokens` ≥ ~400–900 with `openai/gpt-oss-20b` (reasoning can starve `content` at low caps; host falls back to `reasoning` then strips CoT leakage). HTTP clients must send a `User-Agent` (pub1 uses `clevertree-chat/1.0`) or Cloudflare may return **403/1010**. IRC ring hydrates from disk after chat-host restart so investigate keeps context.
 
-**ASR caveat:** channel / tip **Whisper ASR stays on Groq** (or `CLEVERTREE_ASR_DRY_RUN` / pending), automatic on media, soft-capped (`CLEVERTREE_ASR_SOFT_RPD=1500`, `CLEVERTREE_ASR_SOFT_RPM=15`), default model `whisper-large-v3-turbo`. Audio **and** video markers are ASR-eligible (speech track); there is **no** live VL / “watch the video” path yet. There is **no Bedrock drop-in** for Whisper. On Groq 429 or soft cap, ASR jobs return to `pending`.
+**Channel media AI:** every `[[mp:media]]` audio/video post auto-enqueues on the chat host (`var/clevertree-live/queue/channel_asr/`). **Audio** drains first (priority 0). **Video** is delayed (`CLEVERTREE_ASR_VIDEO_DELAY_SEC`, default 120s), then ffmpeg samples stills for **Groq VL** describe + strips mono audio for **Groq Whisper**; if VL is unavailable/soft-capped, reply is ASR-only. Soft caps: `CLEVERTREE_ASR_SOFT_RPD=1500` / `CLEVERTREE_ASR_SOFT_RPM=15` and vision soft caps. Default Whisper `whisper-large-v3-turbo`. **No Bedrock Whisper**; Bedrock Claude vision failover is later. On Groq 429 / soft cap, jobs stay `pending` with `not_before` (never drop).
 
 ---
 

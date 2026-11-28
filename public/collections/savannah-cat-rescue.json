@@ -8,8 +8,10 @@
   "irc_channel": "#ga-savannah-cat-rescue",
   "ws_topic": "ga-savannah-cat-rescue",
   "primary_job": "First job: connect litters / unfixed moms to the TNR trap network.",
-  "description": "Savannah-local collection whose pilot priority is matching neighbors who find stray litters or unfixed cats with the TNR / trap-and-release network. Capture the need, draft a human-sent Nextdoor reply, and ping craft IRC (#ga-savannah-cat-rescue) so trappers can coordinate — both paths, side by side. Humans always send on the origin network.",
-  "aliases": ["savannah-stray-cats"],
+  "description": "Savannah-local collection whose pilot priority is matching neighbors who find stray litters or unfixed cats with the TNR / trap-and-release network. Capture the need, draft a human-sent Nextdoor reply, and ping craft IRC (#ga-savannah-cat-rescue) so trappers can coordinate \u2014 both paths, side by side. Humans always send on the origin network.",
+  "aliases": [
+    "savannah-stray-cats"
+  ],
   "topics": [
     "cat-health",
     "colony-care",
@@ -46,5 +48,9 @@
       "roster_add_group"
     ]
   },
-  "notes": "Collection owns the group roster — no post catalogs. Tip home stays georgia. Craft IRC encodes repo (ga) + collection slug."
+  "notes": "Collection owns the group roster \u2014 no post catalogs. Tip home stays georgia. Craft IRC encodes repo (ga) + collection slug.",
+  "si_markdown_path": "hooks/client/si/ga-savannah-cat-rescue/panel.md",
+  "si_tickets_json": "hooks/client/si/ga-savannah-cat-rescue/tickets.json",
+  "si_tickets_board": "content/collections/savannah-cat-rescue/si-tickets.md",
+  "si_default_poster": "hooks/client/si/ga-savannah-cat-rescue/default-ticket-cover.svg"
 }

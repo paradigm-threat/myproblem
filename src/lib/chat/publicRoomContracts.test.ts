@@ -70,11 +70,33 @@ describe("public room intake contracts", () => {
     const shell = read("src/components/chat/PublicChatShell.tsx");
     expect(shell).toMatch(/useClevertreeExtensionPresence/);
     expect(shell).toMatch(/extensionOnly:\s*true/);
-    expect(shell).toMatch(/Open Clevertree Chat/);
+    expect(shell).toMatch(
+      /Extension detected — open Clevertree Chat extension/,
+    );
     expect(shell).toMatch(/PublicRoomMount/);
     const presence = read("src/lib/chat/extensionPresence.ts");
     expect(presence).toMatch(/action:\s*"ping"/);
     expect(presence).toMatch(/EXTENSION_PRESENCE_TIMEOUT_MS/);
   });
+
+  it("room assets ship tracked-problems demo with lamp solved", () => {
+    const catalog = JSON.parse(
+      read("public/chat-room/tracked-problems.demo.json"),
+    );
+    const rows = catalog.by_topic["mp-general"];
+    expect(Array.isArray(rows)).toBe(true);
+    const lamp = rows.find(
+      (r: { id: string }) => r.id === "lamp-coach-lantern",
+    );
+    expect(lamp?.status).toBe("solved");
+    const garage = rows.find(
+      (r: { id: string }) => r.id === "garage-ring-power",
+    );
+    expect(garage?.status).toBe("open");
+    const roomJs = read("public/chat-room/clevertree-room.js");
+    expect(roomJs).toMatch(/si-tracked/);
+    expect(roomJs).toMatch(/tracked-problems\.demo\.json/);
+  });
 });
+
 

@@ -1,0 +1,122 @@
+{
+  "schema": "myproblem.si-tickets.v1",
+  "channel": "#ga-savannah-cat-rescue",
+  "collection_id": "savannah-cat-rescue",
+  "updated_at": "2026-11-28T13:45:22Z",
+  "default_poster": "/hooks/client/si/ga-savannah-cat-rescue/default-ticket-cover.svg",
+  "notes": "Flashback-compatible cards. year=status. Open first.",
+  "items": [
+    {
+      "title": "Rehome sweet kitten \u2014 litter mates placed",
+      "slug": "rehome-litter-mate",
+      "poster": "/hooks/client/si/ga-savannah-cat-rescue/tickets/rehome-litter-mate/cover.jpg",
+      "readme": "/hooks/client/si/ga-savannah-cat-rescue/tickets/rehome-litter-mate/README.md",
+      "year": "open"
+    },
+    {
+      "title": "Found friendly cat \u2014 Colonial Village",
+      "slug": "colonial-village-found",
+      "poster": "/hooks/client/si/ga-savannah-cat-rescue/tickets/colonial-village-found/cover.jpg",
+      "readme": "/hooks/client/si/ga-savannah-cat-rescue/tickets/colonial-village-found/README.md",
+      "year": "open"
+    },
+    {
+      "title": "Mama + kittens under cars / porch",
+      "slug": "mama-kittens-cars",
+      "poster": "/hooks/client/si/ga-savannah-cat-rescue/tickets/mama-kittens-cars/cover.jpg",
+      "readme": "/hooks/client/si/ga-savannah-cat-rescue/tickets/mama-kittens-cars/README.md",
+      "year": "open"
+    },
+    {
+      "title": "Neighborhood cat Vinnie \u2014 post-injury care",
+      "slug": "vinnie-neighborhood-cat",
+      "poster": "/hooks/client/si/ga-savannah-cat-rescue/tickets/vinnie-neighborhood-cat/cover.jpg",
+      "readme": "/hooks/client/si/ga-savannah-cat-rescue/tickets/vinnie-neighborhood-cat/README.md",
+      "year": "open"
+    },
+    {
+      "title": "Lost tortie / babies \u2014 still missing",
+      "slug": "lost-tortie-babies",
+      "poster": "/hooks/client/si/ga-savannah-cat-rescue/tickets/lost-tortie-babies/cover.jpg",
+      "readme": "/hooks/client/si/ga-savannah-cat-rescue/tickets/lost-tortie-babies/README.md",
+      "year": "open"
+    },
+    {
+      "title": "Found sweet cat with head wound (34th/Paulsen area)",
+      "slug": "found-wound-34th-paulsen",
+      "poster": "/hooks/client/si/ga-savannah-cat-rescue/tickets/found-wound-34th-paulsen/cover.jpg",
+      "readme": "/hooks/client/si/ga-savannah-cat-rescue/tickets/found-wound-34th-paulsen/README.md",
+      "year": "open"
+    },
+    {
+      "title": "Friendly outdoor cat \u2014 no ear tip / owner?",
+      "slug": "friendly-no-ear-tip",
+      "poster": "/hooks/client/si/ga-savannah-cat-rescue/tickets/friendly-no-ear-tip/cover.jpg",
+      "readme": "/hooks/client/si/ga-savannah-cat-rescue/tickets/friendly-no-ear-tip/README.md",
+      "year": "open"
+    },
+    {
+      "title": "Luna missing since late September",
+      "slug": "luna-missing",
+      "poster": "/hooks/client/si/ga-savannah-cat-rescue/tickets/luna-missing/cover.jpg",
+      "readme": "/hooks/client/si/ga-savannah-cat-rescue/tickets/luna-missing/README.md",
+      "year": "open"
+    },
+    {
+      "title": "Nugget missing \u2014 Windsor Forrest",
+      "slug": "nugget-windsor-forrest",
+      "poster": "/hooks/client/si/ga-savannah-cat-rescue/tickets/nugget-windsor-forrest/cover.jpg",
+      "readme": "/hooks/client/si/ga-savannah-cat-rescue/tickets/nugget-windsor-forrest/README.md",
+      "year": "open"
+    },
+    {
+      "title": "Rescued kitten \u2014 fleas/mites/underweight",
+      "slug": "kitten-fleas-foster",
+      "poster": "/hooks/client/si/ga-savannah-cat-rescue/tickets/kitten-fleas-foster/cover.jpg",
+      "readme": "/hooks/client/si/ga-savannah-cat-rescue/tickets/kitten-fleas-foster/README.md",
+      "year": "open"
+    },
+    {
+      "title": "Brothers need home \u2014 flooded house rescue",
+      "slug": "brothers-flooded-house",
+      "poster": "/hooks/client/si/ga-savannah-cat-rescue/tickets/brothers-flooded-house/cover.jpg",
+      "readme": "/hooks/client/si/ga-savannah-cat-rescue/tickets/brothers-flooded-house/README.md",
+      "year": "open"
+    },
+    {
+      "title": "Lost cat \u2014 pink fuzzy collar",
+      "slug": "lost-pink-collar",
+      "poster": "/hooks/client/si/ga-savannah-cat-rescue/default-ticket-cover.svg",
+      "readme": "/hooks/client/si/ga-savannah-cat-rescue/tickets/lost-pink-collar/README.md",
+      "year": "open"
+    },
+    {
+      "title": "Fixed colony no longer safe at house",
+      "slug": "colony-unsafe-relocate",
+      "poster": "/hooks/client/si/ga-savannah-cat-rescue/default-ticket-cover.svg",
+      "readme": "/hooks/client/si/ga-savannah-cat-rescue/tickets/colony-unsafe-relocate/README.md",
+      "year": "open"
+    },
+    {
+      "title": "Four ferals need relocate \u2014 moving overseas",
+      "slug": "ferals-overseas-relocate",
+      "poster": "/hooks/client/si/ga-savannah-cat-rescue/default-ticket-cover.svg",
+      "readme": "/hooks/client/si/ga-savannah-cat-rescue/tickets/ferals-overseas-relocate/README.md",
+      "year": "open"
+    },
+    {
+      "title": "Colony feeder / TNR help needed",
+      "slug": "colony-feeder-needed",
+      "poster": "/hooks/client/si/ga-savannah-cat-rescue/default-ticket-cover.svg",
+      "readme": "/hooks/client/si/ga-savannah-cat-rescue/tickets/colony-feeder-needed/README.md",
+      "year": "open"
+    },
+    {
+      "title": "Update: cat found \u2014 thank you",
+      "slug": "found-thank-goodness",
+      "poster": "/hooks/client/si/ga-savannah-cat-rescue/default-ticket-cover.svg",
+      "readme": "/hooks/client/si/ga-savannah-cat-rescue/tickets/found-thank-goodness/README.md",
+      "year": "closed"
+    }
+  ]
+}

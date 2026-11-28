@@ -2,15 +2,15 @@
 
 **Homepage SoT is the public Clevertree / IRC room** — not a tip-mint form.
 
-The homepage embeds `#mp-general` under a short hero (above CleverTree Relay Vision). If the Clevertree Chat extension is present (quiet ping), the site shows an Open stub only — no second page WebSocket. Otherwise the in-page room mounts. No header Chat on `/`; other routes keep header Chat → fullscreen / side panel. Dedicated `/c/[channel]` pages use the same shell. Design SoT: [`design/myproblem-design/`](../design/myproblem-design/) (Open Commons).
+The homepage embeds `#mp-general` under a short hero (above CleverTree Relay Vision). If the Clevertree Chat extension is present (quiet ping), the site shows an Open stub only — no second page WebSocket. Otherwise the in-page room mounts. No header Chat on `/`; other routes keep header Chat → fullscreen / side panel. Dedicated `/c/[channel]` pages use the same shell. The SI panel lists tracked problems (open first; green check when solved — lamp seed is solved). Design SoT: [`design/myproblem-design/`](../design/myproblem-design/) (Open Commons).
 
 ## Flow (live)
 
 1. Open [`/`](https://myproblem.app/) — the room is on the page (`#room`), or use `/c/mp-general` / `/c/ga-savannah-cat-rescue`.
 2. **Talk** in the room composer — that *is* submit.
 3. Media from the room tools (or `?submit=1` overlay on `/c` pages):
-   - Text → `POST /api/chat/post` → Clevertree host → IRC (`#mp-general` by default).
-   - Speak / video / file → `POST /api/chat-media/upload` (Bunny `chat-public/…`) → post CDN URL + `[[mp:media …]]` marker into the same channel.
+   - Text → `POST /api/chat/post` → Clevertree host → IRC (`#mp-general` by default). Claims enqueue under `queue/claims/` (room = queue; no live SoT git write when `CLEVERTREE_ROOM_QUEUE_ONLY=1`).
+   - Speak / video / file → `POST /api/chat-media/upload` or `POST /api/inbox/upload` → Bunny **inbox** `inbox/chat/{source_user}/{object_id}/…` → post CDN URL + `[[mp:media …]]` / `[[mp:inbox id=…]]` into the same channel.
 4. `/submit` **client-redirects** to `/#room` (no `SubmitTicketForm`, no tip UUID).
 
 Allowlist: [`src/lib/chat/channels.ts`](../src/lib/chat/channels.ts). Unknown `/c/…` → `#mp-general`.
@@ -25,7 +25,7 @@ Batch SI (Phase 1 Cursor / Phase 2 providers) may create or update a tip **only 
 
 - Client never calls `/api/transcribe`.
 - Voice/video land as **public media URLs in IRC** with `[[mp:media kind=… url=… channel=…]]`.
-- Clevertree chat host detects markers (and bare Bunny `chat-public/` URLs) on submit / IRC fanout and enqueues `kind: channel_asr` under Intake PVC `var/clevertree-live/queue/channel_asr/`.
+- Clevertree chat host detects markers (and bare Bunny `inbox/` / legacy `chat-public/` URLs) on submit / IRC fanout and enqueues `kind: channel_asr` under `var/clevertree-live/queue/channel_asr/`.
 - Drain (`action=drain_channel_asr`, also on the host tick) runs provider ASR when `GROQ_API_KEY` is set on the chat host → posts an SI transcript line back into the channel. No tip mint.
 - Without `GROQ_API_KEY`, jobs stay **pending** (set `CLEVERTREE_ASR_DRY_RUN=1` for a stub reply in staging). Media remains visible in-channel either way.
 
@@ -52,7 +52,7 @@ Anonymous by default. Public channel = public. Free forever for public chat + ch
 
 ## Networkers
 
-Casual askers use the **public room**. Networkers use the **Relay** extension ([`/extension`](https://myproblem.app/extension)) for garden-wall gather — not the retired ticket form.
+Casual askers use the **public room**. Networkers use the **Relay** extension ([`/#extension`](https://myproblem.app/#extension)) for garden-wall gather — not the retired ticket form. Promotional “guy in the chair” copy on [`/#networkers`](https://myproblem.app/#networkers) is unofficial shorthand only; the product role name is **Networker**.
 
 Related: [`simple-max.md`](./simple-max.md) · [`anonymous-tickets.md`](./anonymous-tickets.md) · [`clevertree-chat.md`](./clevertree-chat.md) · [`dev.md`](./dev.md).
 

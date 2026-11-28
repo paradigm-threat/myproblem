@@ -69,6 +69,20 @@
         </div>
       </div>
 
+      <div id="batch-consent" class="mpx-gather-state" hidden>
+        <div class="mpx-notice">
+          <h3>New batch ready</h3>
+          <p id="batch-consent-lead">This gather looks new compared to your last local batch. Is it okay to upload and post the link in the public chat?</p>
+          <p class="mpx-hint" id="batch-consent-hash" hidden></p>
+          <label class="mpx-choice"><input type="checkbox" id="consent-post-public" checked> Post the inbox link in the public chat</label>
+          <label class="mpx-choice"><input type="checkbox" id="consent-auto-future"> Auto upload / post new batches in the future</label>
+        </div>
+        <div class="mpx-actions">
+          <button type="button" id="btn-consent-yes" class="primary">Yes, upload</button>
+          <button type="button" id="btn-consent-no" class="secondary">Not now</button>
+        </div>
+      </div>
+
       <div id="gather-failed" class="mpx-gather-state" hidden>
         <div class="mpx-notice error">
           <h3>Couldn’t finish gathering</h3>

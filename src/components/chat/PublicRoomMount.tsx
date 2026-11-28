@@ -119,12 +119,21 @@ export function PublicRoomMount({ channel, className }: Props) {
         `wss://pub1.relaygateway.net/chat/ws?topic=${encodeURIComponent(topic)}`,
       ];
 
+      const isSavannah =
+        channel.slug === "ga-savannah-cat-rescue" ||
+        channel.ircChannel === "#ga-savannah-cat-rescue";
       apiRef.current = window.CleverTreeRoom.mount(root, {
         mode: "embed",
         channel: channel.ircChannel,
         title: channel.title,
         collectionId: channel.collectionId || channel.slug,
         apiBase: CHAT_API_BASE,
+        siteOrigin:
+          typeof window !== "undefined" ? window.location.origin : undefined,
+        siMarkdownPath: isSavannah
+          ? "hooks/client/si/ga-savannah-cat-rescue/panel.md"
+          : undefined,
+        aiOpen: isSavannah ? true : undefined,
         context: {
           collection: channel.collectionId || undefined,
           topic: topic,

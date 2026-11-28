@@ -50,7 +50,8 @@ export function FixitAdviceSection({
         {!expanded ? (
           <>
             <p className="fixit-lead" style={{ marginBottom: 0 }}>
-              Compact view. Expand for the full board on this page (same URL).
+              Compact view. Expand for the IRC room + SI panel on this page
+              (same URL).
             </p>
             <button
               type="button"

@@ -1,6 +1,6 @@
 # Social group monitor (extension-primary)
 
-**Extension:** [`capture-extension.md`](./capture-extension.md) · [myproblem.app/extension](https://myproblem.app/extension)  
+**Extension:** [`capture-extension.md`](./capture-extension.md) · [myproblem.app/#extension](https://myproblem.app/#extension)  
 **Pilot collection:** [`../content/collections/savannah-cat-rescue.md`](../content/collections/savannah-cat-rescue.md) (Savannah Cat Rescue)  
 **Tip home:** `myproblem-tickets/regions/georgia`  
 **Related:** [`knowledge-base.md`](./knowledge-base.md) · [`topical-repos.md`](./topical-repos.md) · [`pii-and-privacy.md`](./pii-and-privacy.md) · [`clevertree-chat.md`](./clevertree-chat.md)
@@ -80,10 +80,21 @@ Gate detail: [`reply-assist-gate.md`](../../myproblem-kb/georgia/services/commun
 | Layer | Holds |
 |---|---|
 | Collection ([`content/collections/savannah-cat-rescue.json`](../content/collections/savannah-cat-rescue.json)) | Localized **roster** of groups, topic **union**, `#ga-savannah-cat-rescue` / `ws_topic` — **no post catalog** |
+| **Per-channel SI board** | Every craft IRC channel gets SI markdown + tickets JSON (Flashback-style). Savannah: [`content/collections/savannah-cat-rescue/si-tickets.md`](../content/collections/savannah-cat-rescue/si-tickets.md) (board SoT) · public [`hooks/client/si/ga-savannah-cat-rescue/`](../public/hooks/client/si/ga-savannah-cat-rescue/) (`panel.md` + `tickets.json` + per-ticket READMEs) |
 | Forum platforms (per tip repo, like Bunny) | [`schema/forum-platforms.defaults.json`](../../myproblem-tickets/schema/forum-platforms.defaults.json) + [`regions/georgia/forum-platforms.json`](../../myproblem-tickets/regions/georgia/forum-platforms.json) |
 | Origin ref tags | `[[nd:{group}/{post}]]` / `[[ndg:{group}]]` — see [`EXTERNAL_ID.md`](../content/channels/EXTERNAL_ID.md) |
 
 A **collection** is not a category: it is the set of Savannah cat forums we sync regularly (health + strays/TNR/…). Alias `savannah-stray-cats` → this collection.
+
+### SI ticket board lifecycle (batch)
+
+Successive Cursor / batch passes on a craft channel:
+
+1. **Open float** — unresolved help tickets stay at the top of `si-tickets.md` and in `tracked-problems` / carousel first.
+2. **Closed sink** — clearly resolved cases (e.g. “found, thank goodness”) move to a Closed section (and `status: solved` in checklist JSON).
+3. **Prune** — on the **next confirmed successful pass**, remove closed rows from the markdown board (keep the list minimized around unresolved work). Carousel/README may drop with the prune.
+4. **Cover stills** — batch AI picks a usable harvest image as carousel `poster`, or the channel `default-ticket-cover` when media is missing / PII-heavy / irrelevant. Never leave `poster` empty.
+5. **Replies** — templates only for `useful_info` / `coordinate_soft`; humans paste on the origin network.
 
 Cleverchat does **not** invent a second comment system for Nextdoor. Origin replies stay on Nextdoor; helper debate uses craft IRC via host WS. Tags are ephemeral; UI shows a link icon.
 
