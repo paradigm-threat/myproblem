@@ -56,7 +56,7 @@ Secondary use cases (same collection, lower priority in the pilot UI): cat healt
 | Event | Meaning |
 |---|---|
 | `session_capture` | Human opens a member group in MyProblem X; deep capture + scrub |
-| `batch_organize` | Cursor/Spot batch files tips, topics, KB notes — no post id catalogs in git |
+| `batch_organize` | Cursor/provider batch files tips, topics, KB notes — no post id catalogs in git |
 | `reply_assist_draft` | Useful-info / coordinate_soft templates from KB (ephemeral) |
 | `human_origin_post` | Human sends on Nextdoor (or posts a MyProblem tip link) |
 | `roster_add_group` | New Savannah cat group discovered → append to `groups[]` |

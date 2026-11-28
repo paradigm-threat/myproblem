@@ -4,14 +4,14 @@ Two-tier servers for MyProblem tickets. Naming and roles are locked here.
 
 **Product phases:** [`batch-phases.md`](./batch-phases.md) — Phase 1 uses **Cursor** as the batch SI (shared multi-site queue); Phase 2 is automated **CPU + API providers**. **Same procedure** either way: drain jobs → providers → per-repo **commit queue** → **merge phase** → remotes. Intake is **cache + enqueue** for repo-bound work; tip/KB/comments remotes update only after merge.
 
-**AI:** providers only (Groq / Bedrock / peers) — [`providers-ai.md`](./providers-ai.md). No Spot A30 / batch GPU worker.
+**AI:** providers only (Groq / Bedrock / peers) — [`providers-ai.md`](./providers-ai.md). No batch GPU worker.
 
 ## Names
 
 | Name | What |
 |------|------|
 | **Intake** | Always-on ticket host: `relay-gateway` (render) + commit worker (mutations) |
-| **`myproblem-intake`** | Linode **pub1** (`pub1.relaygateway.net`, `us-iad`) — shared with Relay/Ergo; former Rackspace Spot cloudspace abandoned |
+| **`myproblem-intake`** | Linode **pub1** (`pub1.relaygateway.net`, `us-iad`) — shared with Relay/Ergo |
 | **`relay.ai.intake`** | Feature flag |
 | **Batch** | Cursor (Phase 1) or automated CPU drain (Phase 2) calling providers |
 | **`myproblem-tickets-georgia`** | Regional Relay app git SoT (Georgia) |
@@ -27,7 +27,7 @@ UI copy still uses **coachLine**; the **host** is Intake (do not name infra “c
 APK / ticket web / capture / IRC
    │  gated stills + audio (realtime never video); region = georgia | israel
    ▼
-Intake (IAD) ── always-on cache + enqueue (shared queue)
+Intake (pub1) ── always-on cache + enqueue (shared queue)
    │  media inbox / job payloads / slug map / SSR of already-committed tips
    │  NO tip/KB git mutations in Phase 1 until batch runs
    ▼
@@ -80,8 +80,6 @@ Job bins are **files** under each tip (not Neon):
 | Public chat API | `https://api.clevertree.chat` |
 | Public ticket host | `https://intake.myproblem.app` (chat paths on pub1; ticket `:8787` cutover pending) |
 | Process | `POST /api/ops/process-jobs` drains cache → provider transcript → purge + job file `done` |
-
-**Abandoned:** Rackspace Spot cloudspace `myproblem-intake` / kubeconfig `~/.kube/myproblem-intake.yaml`. Do not refresh Spot OIDC.
 
 Details: [`myproblem-tickets/infra/INTAKE_HOST.md`](../../myproblem-tickets/infra/INTAKE_HOST.md) · Clevertree [`infra/linode/`](../../clevertree-chat/infra/linode/)
 

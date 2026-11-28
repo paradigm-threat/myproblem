@@ -106,9 +106,11 @@ Tech stack: Next.js App Router, TypeScript, CSS modules via `globals.css` (exist
 
 ---
 
-## 10. Infrastructure migration: Rackspace Spot shutdown (investigation 2026-11-25)
+## 10. Infrastructure migration: Rackspace Spot shutdown (DONE 2026-11-28)
 
-**Critical:** Rackspace Spot is shutting down. Wind-down date: **Tuesday, December 8, 2026 at 5 PM Central**. After that, workloads terminate and data becomes inaccessible. Caused by a security incident on Nov 17 (unauthorized pods, secrets read, tokens potentially exposed). Customers must rotate all credentials immediately.
+> **Completed 2026-11-26–28:** Workloads, Relay mesh (`pub1`/`mesh1`/`mesh2`), QuizGate intake (`api.quizgate.app` → `172.234.148.70`), Cleverchat (`api.clevertree.chat`), Ergo IRC, and Vercel DNS records migrated to Linode; Spot K8s/scripts/remotes retired. Only remaining pre-Dec-8 check: verify any Nov 17–26 `Maildir` or post-Nov-24 `quizgate-users` state on the old `iad1` host before the Dec 8, 2026 wind-down.
+
+**Historical context:** Rackspace Spot is shutting down. Wind-down date: **Tuesday, December 8, 2026 at 5 PM Central**. After that, workloads terminate and data becomes inaccessible. Caused by a security incident on Nov 17 (unauthorized pods, secrets read, tokens potentially exposed). Customers must rotate all credentials immediately.
 
 ### Current usage (from Gmail receipts)
 - General Virtual Server Large instances across Hong Kong, Chicago, Washington DC + persistent volumes.
@@ -124,7 +126,7 @@ Tech stack: Next.js App Router, TypeScript, CSS modules via `globals.css` (exist
 - **Pattern:** Lightweight CPU nodes enqueue TTS/video jobs; GPU batch processes asynchronously; API caches results (content-addressed) so repeats never re-hit GPU.
 - **MLT video:** Mostly CPU-bound (design debt); GPU helps encode/scale only. Not a blocker for migration.
 - **Abstraction:** Extract credential/deploy layer from `deploy-to-rackspace.sh` so next provider swap is config, not rewrite.
-- **Action items:** Rotate all Spot tokens/kubeconfigs now; pull data before Dec 8; stand up equivalent on Linode + RunPod/AWS; update private queue repo automation.
+- [x] **Action items:** Spot tokens/kubeconfigs retired; live services migrated onto Linode `pub1`/`mesh1`/`mesh2` + metered providers (check any Nov 17–26 old-`iad1` stateful data before Dec 8).
 
 ---
 

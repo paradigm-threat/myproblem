@@ -54,7 +54,7 @@ Access may require an invite. Email [ari@asu.edu](mailto:ari@asu.edu) if you wan
 - **Homepage Clevertree room** (`#mp-general`); `/submit` → `/#room`; type/speak/video → Bunny → channel
 - Unpublish-slug API (drop public link; tip kept)
 - This `/dev` page + living `docs/dev.md`
-- Intake production Spot redeploy with `mint_slug`, `suggest-slug`, `unpublish-slug`, Bunny expire helpers
+- Intake production redeploy with `mint_slug`, `suggest-slug`, `unpublish-slug`, Bunny expire helpers
 
 ### Now (live / in pilot)
 - **Channel-first intake** — public room is submit SoT; tip mint only via batch when needed ([`web-submit.md`](./web-submit.md))

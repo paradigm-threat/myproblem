@@ -81,14 +81,14 @@ Person posts on ticket (live path — thin)
    │  file post + optional starting category suggestion
    │  enqueue comment job on `comments` branch
    ▼
-Batch (same Spot / drain family as ASR · vision · Project)
+Batch (same provider/drain family as ASR · vision · Project)
    · Organize arguments / positions (Clevertree Chat curator rules)
    · Spill new keys only when posts do not fit existing ones
    · Rewrite / summarize sections without erasing distinct positions
    · When shareable: redact → commit reusable lessons into **associated** KB remotes
    · Optional: InvestigationUpdate on the tip timeline (“debate advanced”)
    ▼
-Hardware tear-down when comment + ticket GPU bins are empty
+Clean up job scratch when queue bins drain
 ```
 
 | Job family | Branch | Who |

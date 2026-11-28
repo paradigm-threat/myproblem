@@ -2,7 +2,7 @@
 
 On-device stack for MyProblem Test Mode / future Problem capture. **Not** a phone LLM.
 
-| On phone | On server (Spot / API) |
+| On phone | On server (providers / API) |
 |---|---|
 | L0 classical gate (shake/blur/unique) | Problem brief, chat, templates |
 | L1 hint scorers (color, shape stub, angle) | Deductive `capture_request` |

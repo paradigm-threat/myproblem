@@ -14,7 +14,7 @@ Website/KB companion: [`coding-and-websites.md`](./coding-and-websites.md) · KB
 | Seconds-to-minutes chat loops | Minutes-to-hours (honest ETA) queue |
 | Human steers every turn | Instructions up front; thorough autonomous pass |
 | “Pair with me now” | “Set it in motion; ping me when done” |
-| Always-on interactive GPU/context | Spot/MCP **only while the job runs**, then tear down |
+| Always-on interactive GPU/context | Provider APIs + short-lived CPU/MCP **only while the job runs**, then clean up scratch |
 
 ---
 
@@ -30,7 +30,7 @@ Website/KB companion: [`coding-and-websites.md`](./coding-and-websites.md) · KB
 
 ### Phase 1: Cursor-as-batch (Relay-wide)
 
-Until product **Phase 2** Spot go-live ([`batch-phases.md`](./batch-phases.md)), **Cursor** is the batch agent for the **shared queue** (MyProblem, QuizGate, Clevertree) — ask + local cron. Playbook: [`cursor-batch-playbook.md`](./cursor-batch-playbook.md).
+Until product **Phase 2** automated provider drain ([`batch-phases.md`](./batch-phases.md)), **Cursor** is the batch agent for the **shared queue** (MyProblem, QuizGate, Clevertree) — ask + local cron. Playbook: [`cursor-batch-playbook.md`](./cursor-batch-playbook.md).
 
 Intake **caches + enqueues** only; Cursor mints/updates private tips, public KB, Bunny choice-media, and wipes scratch. Capture path: scrubbed `myproblem.capture_batch.v1` (after **Mark ready**) or Intake inbox when wired — process only `gate: "ticket"` posts; outliers = channel stats ([`social-group-monitor.md`](./social-group-monitor.md) · [`capture-extension.md`](./capture-extension.md)).
 
@@ -40,7 +40,7 @@ Same pattern covers **programming**, **networking setup**, **documents**, **spre
 
 ## Resources & readiness
 
-- **Extra resources:** mostly larger Spot scratch + longer job leases + coding-model tokens — **not** a second realtime IDE fleet. Reuses Intake + Batch + MCP.  
+- **Extra resources:** mostly CPU scratch on Linode + longer job leases + coding-model tokens — **not** a second realtime IDE fleet. Reuses Intake + Batch + MCP.  
 - **Ready?** Ops pattern: near. Self-serve ticket type: **not yet**.  
 - **How fast?** Next major product slice after core ticket/KB loops; dogfood on our own repos first. **Near future**, not vapor — still **check back soon** for public availability.
 

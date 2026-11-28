@@ -58,7 +58,7 @@ A Clevertree room may use **another product’s tip UUID** (or a stable translat
 
 ## Per job (drain → commit queue)
 
-Same steps whether this session is Cursor or Spot. Do **not** push remotes mid-drain.
+Same steps whether this session is Phase 1 Cursor or Phase 2 CPU worker. Do **not** push remotes mid-drain.
 
 1. **Load rules** from `rules_ref` (repo defaults + per-ticket overrides when present).
 2. **Download** only needed cache/Bunny inputs into a scratch directory unique to this job.

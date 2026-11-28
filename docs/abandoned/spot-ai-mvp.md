@@ -1,4 +1,6 @@
-# Spot AI MVP — test infrastructure (not permanent)
+# Spot AI MVP — test infrastructure (HISTORICAL / ABANDONED)
+
+> **Historical notice (abandoned; Rackspace Spot retired 2026-11-26):** Kept for reference only. Do not deploy Rackspace Spot GPU/CPU infrastructure. Active AI uses metered providers ([`../providers-ai.md`](../providers-ai.md)) on Linode `pub1`.
 
 Living plan after APK Test Mode + Relay Spot docs.
 

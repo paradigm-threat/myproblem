@@ -1,4 +1,7 @@
 # Batch drain report — 2026-11-19
+
+> **Historical ops log (2026-11-19):** Recorded prior to the 2026-11-26 Rackspace Spot retirement and migration to Linode `pub1`.
+
 Phase 1 Cursor pass: **inventory all tips** + delete empty Listening / empty closed shells.
 ## Inventory
 - **georgia:** `{"path": "/home/ari/dev/myproblem-tickets/regions/georgia", "count": 21, "deleted": 21, "kept": 0}`
