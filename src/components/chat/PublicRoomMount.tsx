@@ -95,6 +95,10 @@ export function PublicRoomMount({ channel, className }: Props) {
           "ct-context-tags",
         );
         await loadScript(
+          `/chat-room/guest-nicks.js?v=${ROOM_ASSET_V}`,
+          "ct-guest-nicks",
+        );
+        await loadScript(
           `/chat-room/clevertree-room.js?v=${ROOM_ASSET_V}`,
           "ct-room-js",
         );

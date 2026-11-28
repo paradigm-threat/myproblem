@@ -31,10 +31,10 @@ export function SiteFooter() {
         <div className="footer-col">
           <p className="footer-col-label">Connect</p>
           <Link href="/#networkers">Networkers</Link>
-          <Link href="/#install">Relay extension</Link>
+          <Link href="/extension">Clevertree Chat extension</Link>
           <Link href="/#investors">Funding</Link>
           <a href="https://clevertree.chat" rel="noopener noreferrer">
-            CleverTree Chat
+            Clevertree Chat
           </a>
         </div>
         <div className="footer-col">

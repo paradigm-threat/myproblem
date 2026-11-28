@@ -3,7 +3,7 @@ import { resolveChannel } from "@/lib/chat/channels";
 import { CHAT_API_BASE } from "@/lib/contact";
 
 /** Bump when public/chat-room assets change. */
-export const ROOM_ASSET_V = "20261128-nick-identity";
+export const ROOM_ASSET_V = "20261128-guest-nicks";
 
 export type ChatLauncherGlobal = {
   mountButton: (
@@ -105,6 +105,10 @@ export function ensureChatLauncher(): Promise<ChatLauncherGlobal | null> {
       await loadScript(
         `/chat-room/channel-route.js?v=${ROOM_ASSET_V}`,
         "ct-channel-route",
+      );
+      await loadScript(
+        `/chat-room/guest-nicks.js?v=${ROOM_ASSET_V}`,
+        "ct-guest-nicks",
       );
       await loadScript(
         `/chat-room/clevertree-room.js?v=${ROOM_ASSET_V}`,

@@ -115,8 +115,8 @@ export default function HomePage() {
               </figure>
             </div>
             <div className="cta-row">
-              <a className="btn-primary" href="#install">
-                Get the Relay extension
+              <a className="btn-primary" href="/extension">
+                Get Clevertree Chat extension
               </a>
               <a className="btn-secondary" href="#room">
                 Just asking for help? Jump to the public room
@@ -170,19 +170,27 @@ export default function HomePage() {
 
             <div id="extension" className="networker-tool">
               <h3 id="extension-heading">
-                The tool: Relay (Chrome extension)
+                The tool: Clevertree Chat (Chrome extension)
               </h3>
               <p>
                 <strong>
-                  For now, this extension is the primary way Networkers gather.
+                  One extension for public chat and optional Networker gather.
                 </strong>{" "}
-                Install Relay, open the groups you already visit, and gather
-                updates so SI can file topics. Read-only. No automatic posting.
-                Desktop Chrome side panel.
+                Install Clevertree Chat for the IRC + SI side panel on any site
+                (MyProblem → <code>#mp-general</code>). Turn Networker on in
+                Options when you gather from groups you already visit. Read-only
+                gather. No automatic posting. Desktop Chrome side panel.
               </p>
               <div className="cta-row">
-                <a className="btn-primary" href="#install">
-                  Install steps
+                <a className="btn-primary" href="/extension">
+                  Extension page + download
+                </a>
+                <a
+                  className="btn-secondary"
+                  href="/downloads/clevertree-chat-extension.zip"
+                  download
+                >
+                  Download .zip
                 </a>
                 <a
                   className="btn-secondary"
@@ -196,25 +204,31 @@ export default function HomePage() {
                 <h4>Install (load unpacked)</h4>
                 <ol>
                   <li>
-                    Chrome → <code>chrome://extensions</code> → Developer mode →{" "}
-                    <strong>Load unpacked</strong>
-                  </li>
-                  <li>
-                    Select the <code>extensions/capture</code> folder from the{" "}
-                    <a href="https://github.com/paradigm-threat/myproblem">
-                      MyProblem repo
+                    Download{" "}
+                    <a href="/downloads/clevertree-chat-extension.zip">
+                      clevertree-chat-extension.zip
                     </a>{" "}
-                    (or a release zip when published)
+                    (same file as{" "}
+                    <a href="https://clevertree.chat/extension">
+                      clevertree.chat/extension
+                    </a>
+                    ).
                   </li>
                   <li>
-                    Open a logged-in group page → open the side panel →{" "}
-                    <strong>Refresh / Gather</strong> when the collection is
-                    stale
+                    Chrome → <code>chrome://extensions</code> → Developer mode →{" "}
+                    <strong>Load unpacked</strong> → select the unzipped{" "}
+                    <code>clevertree-chat-extension</code> folder
+                  </li>
+                  <li>
+                    For Networker gather: Options → enable Networker → open a
+                    logged-in group page → <strong>Refresh / Gather</strong> when
+                    the collection is stale
                   </li>
                 </ol>
                 <p className="muted">
                   Leave the tab open while gathering. Never auto-posts. Humans
-                  still paste origin replies when needed.
+                  still paste origin replies when needed. Forest guest nicks mint
+                  on first send if you have not chosen a name.
                 </p>
               </div>
             </div>
