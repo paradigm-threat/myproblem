@@ -2266,6 +2266,7 @@ section h2 {
 .theme-toggle-group {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.15rem;
   border: 1px solid var(--border, var(--line));
   border-radius: 999px;
@@ -2273,16 +2274,37 @@ section h2 {
   background: var(--surface, var(--elevated-fill));
 }
 .theme-toggle-group .theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 2.35rem;
   height: 2.35rem;
   min-width: 2.35rem;
+  padding: 0;
+  margin: 0;
   border: 0;
   border-radius: 999px;
   background: transparent;
+  line-height: 0;
+  color: inherit;
 }
 .theme-toggle-group .theme-toggle.is-selected {
   background: var(--commons-soft, var(--nav-hover));
   color: var(--text, var(--ink));
+}
+.theme-toggle-group .theme-toggle-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1rem;
+  height: 1rem;
+  line-height: 0;
+}
+.theme-toggle-group .theme-toggle-icon svg {
+  display: block;
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
 }
 .footer-nav {
   display: grid;

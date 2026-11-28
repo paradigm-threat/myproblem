@@ -32,10 +32,11 @@ function Icon({ kind }: { kind: "sun" | "moon" | "monitor" }) {
     );
   }
   if (kind === "moon") {
+    // Path balanced around 12,12 so it reads centered in the selected circle.
     return (
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
         <path
-          d="M20.5 14.2A8.2 8.2 0 0 1 9.8 3.5 7.4 7.4 0 1 0 20.5 14.2Z"
+          d="M15.2 3.4A8.2 8.2 0 1 0 20.6 15.1 7 7 0 0 1 15.2 3.4Z"
           stroke="currentColor"
           strokeWidth="1.75"
           strokeLinejoin="round"
