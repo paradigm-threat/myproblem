@@ -10,9 +10,9 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Public room (homepage SoT)
 
-- Prefer **header Clevertree Chat launcher** (`public/chat-room/chat-launcher.js` + `ChatLauncherBoot`) — fullscreen in-page room, or extension side panel when installed. No scrolled-in homepage embeds; use `OpenChatButton`.
+- Homepage embeds the **Clevertree room** inline under a short hero (`PublicChatShell` → `#mp-general`). If the Clevertree Chat extension is detected (quiet `ping`), the site shows an Open stub only — no in-page `PublicRoomMount` / page WebSocket (exclusive surface). Fail-open: no extension → mount the embed. No header Chat button on `/`. Other routes keep header **Chat** → fullscreen launcher / extension side panel (`ChatLauncherBoot`).
 - **No MyProblem Android APK** — phone app is Clevertree Chat (`clevertree-chat` `:clevertree-app`). Archive tag `archive/android-testmode-2026-11-27`. See [`docs/android-retired.md`](docs/android-retired.md).
-- Default IRC `#mp-general` (`src/lib/chat/channels.ts`). Dedicated `/c/[channel]` may still mount the room. `/submit` and `/#room` open the launcher.
+- Default IRC `#mp-general` (`src/lib/chat/channels.ts`). Dedicated `/c/[channel]` may still mount the room. `/submit` and `/#room` scroll/focus the homepage room.
 - `/c/[channel]` allowlist: `mp-general`, `ga-savannah-cat-rescue`; unknown → general. Hidden room menu only.
 - Networker: Clevertree Chat extension **Options** only (off by default).
 - Submit overlay: type / speak / video → Bunny (`/api/chat-media/upload`) → `/api/chat/post` into active channel with `[[mp:media …]]` markers. No tip-repo queue as public submit SoT.

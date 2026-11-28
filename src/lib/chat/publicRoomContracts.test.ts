@@ -9,11 +9,14 @@ function read(rel: string): string {
 }
 
 describe("public room intake contracts", () => {
-  it("homepage opens fullscreen chat via OpenChatButton (no inline room)", () => {
+  it("homepage embeds the public room above Relay vision (no hero CTA strip)", () => {
     const page = read("src/app/page.tsx");
-    expect(page).toMatch(/OpenChatButton/);
-    expect(page).toMatch(/VisionStrip|Simple Max/);
-    expect(page).not.toMatch(/PublicChatShell/);
+    expect(page).toMatch(/PublicChatShell/);
+    expect(page).toMatch(/VisionStrip/);
+    expect(page).toMatch(/mp-general/);
+    expect(page).not.toMatch(/OpenChatButton/);
+    expect(page).not.toMatch(/Enter the public room/);
+    expect(page).not.toMatch(/Type \/ speak \/ video/);
     expect(page).not.toMatch(/SubmitTicketForm/);
   });
 
@@ -55,10 +58,23 @@ describe("public room intake contracts", () => {
     expect(route).not.toMatch(/createTicket/);
   });
 
-  it("SiteHeader always exposes Chat launcher (not /submit form)", () => {
+  it("SiteHeader keeps Chat launcher off the homepage embed", () => {
     const header = read("src/components/SiteHeader.tsx");
-    expect(header).toMatch(/SITE_CHAT_BTN_ID|site-chat-btn|ChatLauncherBoot/);
+    expect(header).toMatch(/ChatLauncherBoot/);
+    expect(header).toMatch(/roomOnPage/);
+    expect(header).toMatch(/enabled=\{!roomOnPage\}/);
     expect(header).not.toMatch(/href: "\/submit"/);
+  });
+
+  it("PublicChatShell skips in-page room when extension is present", () => {
+    const shell = read("src/components/chat/PublicChatShell.tsx");
+    expect(shell).toMatch(/useClevertreeExtensionPresence/);
+    expect(shell).toMatch(/extensionOnly:\s*true/);
+    expect(shell).toMatch(/Open Clevertree Chat/);
+    expect(shell).toMatch(/PublicRoomMount/);
+    const presence = read("src/lib/chat/extensionPresence.ts");
+    expect(presence).toMatch(/action:\s*"ping"/);
+    expect(presence).toMatch(/EXTENSION_PRESENCE_TIMEOUT_MS/);
   });
 });
 

@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { OpenChatButton } from "@/components/chat/OpenChatButton";
+import { PublicChatShell } from "@/components/chat/PublicChatShell";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { ThemeArt } from "@/components/ThemeArt";
 import { VisionStrip } from "@/components/VisionStrip";
+import { resolveChannel } from "@/lib/chat/channels";
 import {
   BUSINESS_PDF_PATH,
   CONTACT_EMAIL,
@@ -37,6 +38,8 @@ const PRINCIPLES = [
   },
 ] as const;
 
+const HOME_CHANNEL = resolveChannel("mp-general");
+
 export default function HomePage() {
   return (
     <>
@@ -47,7 +50,7 @@ export default function HomePage() {
       <SiteHeader variant="home" />
 
       <main id="main">
-        <section className="hero" aria-labelledby="hero-heading" id="room">
+        <section className="hero hero-chat" aria-labelledby="hero-heading" id="room">
           <div className="hero-bar">
             <div className="site hero-bar-inner">
               <p className="eyebrow">
@@ -58,20 +61,12 @@ export default function HomePage() {
                 Help belongs to everyone.
               </h1>
               <p className="hero-lead">
-                Public help and intelligence. Free, without an account. Open{" "}
-                <strong className="emph">Chat</strong> in the header (extension
-                side panel when installed).
+                Public help and intelligence. Free, without an account.
               </p>
-              <div className="cta-row">
-                <OpenChatButton>Enter the public room</OpenChatButton>
-                <OpenChatButton className="btn-secondary" submit>
-                  Type / speak / video
-                </OpenChatButton>
-                <Link className="btn-secondary" href="/#simple-max">
-                  Simple Max
-                </Link>
-              </div>
             </div>
+          </div>
+          <div className="site hero-chat-room">
+            <PublicChatShell channel={HOME_CHANNEL} compact />
           </div>
         </section>
 

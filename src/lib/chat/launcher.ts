@@ -3,7 +3,7 @@ import { resolveChannel } from "@/lib/chat/channels";
 import { CHAT_API_BASE } from "@/lib/contact";
 
 /** Bump when public/chat-room assets change. */
-export const ROOM_ASSET_V = "20261127-row-panels";
+export const ROOM_ASSET_V = "20261128-ext-ping";
 
 export type ChatLauncherGlobal = {
   mountButton: (
@@ -18,6 +18,8 @@ export type ChatLauncherGlobal = {
   open: (opts?: Record<string, unknown>) => void;
   close: () => void;
   toggle: (opts?: Record<string, unknown>) => void;
+  /** Quiet ping — does not open the side panel. */
+  isExtensionPresent?: (cb?: (ok: boolean) => void) => Promise<boolean>;
 };
 
 declare global {

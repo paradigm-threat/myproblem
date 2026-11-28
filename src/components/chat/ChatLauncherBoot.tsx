@@ -15,18 +15,28 @@ export const SITE_CHAT_BTN_ID = "site-chat-btn";
 type Props = {
   /** Default channel for header Chat button */
   channelSlug?: string;
+  /**
+   * When false (homepage with inline room), skip mounting the launcher on a
+   * header Chat control and do not auto-open a second fullscreen room.
+   */
+  enabled?: boolean;
 };
 
 /**
  * Boots ClevertreeChatLauncher against the header Chat control.
  * Extension side panel when available; otherwise fullscreen in-page room.
+ * Disabled on the homepage embed — the room is already on the page.
  */
-export function ChatLauncherBoot({ channelSlug = "mp-general" }: Props) {
+export function ChatLauncherBoot({
+  channelSlug = "mp-general",
+  enabled = true,
+}: Props) {
   const channel = resolveChannel(channelSlug);
   const [submitOpen, setSubmitOpen] = useState(false);
   const [overlayChannel, setOverlayChannel] = useState<ChatChannel>(channel);
 
   useEffect(() => {
+    if (!enabled) return;
     let cancelled = false;
     const btnSel = `#${SITE_CHAT_BTN_ID}`;
 
@@ -35,7 +45,8 @@ export function ChatLauncherBoot({ channelSlug = "mp-general" }: Props) {
       if (cancelled || !api) return;
       const opts = launcherOptsForChannel(channel);
       const el = document.querySelector(btnSel);
-      if (el && !el.getAttribute("data-ct-launcher")) {
+      if (!el) return;
+      if (!el.getAttribute("data-ct-launcher")) {
         el.setAttribute("data-ct-launcher", "1");
         api.mountButton(el, opts);
       } else {
@@ -46,10 +57,10 @@ export function ChatLauncherBoot({ channelSlug = "mp-general" }: Props) {
     return () => {
       cancelled = true;
     };
-  }, [channel]);
+  }, [channel, enabled]);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (typeof window === "undefined" || !enabled) return;
 
     const openFromUrl = () => {
       const params = new URLSearchParams(window.location.search);
@@ -86,7 +97,9 @@ export function ChatLauncherBoot({ channelSlug = "mp-general" }: Props) {
         onSubmitEvt as EventListener,
       );
     };
-  }, [channel]);
+  }, [channel, enabled]);
+
+  if (!enabled) return null;
 
   return (
     <SubmitProblemOverlay

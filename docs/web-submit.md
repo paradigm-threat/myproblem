@@ -2,13 +2,13 @@
 
 **Homepage SoT is the public Clevertree / IRC room** — not a tip-mint form.
 
-Open chat from the **header Chat** control (or `OpenChatButton`): fullscreen in-page room, or the Clevertree / Relay extension side panel when installed. Dedicated `/c/[channel]` pages may still mount the room inline. Design SoT: [`design/myproblem-design/`](../design/myproblem-design/) (Open Commons).
+The homepage embeds `#mp-general` under a short hero (above CleverTree Relay Vision). If the Clevertree Chat extension is present (quiet ping), the site shows an Open stub only — no second page WebSocket. Otherwise the in-page room mounts. No header Chat on `/`; other routes keep header Chat → fullscreen / side panel. Dedicated `/c/[channel]` pages use the same shell. Design SoT: [`design/myproblem-design/`](../design/myproblem-design/) (Open Commons).
 
 ## Flow (live)
 
-1. Open [`/`](https://myproblem.app/) → header **Chat**, `#room`, or `/c/mp-general` / `/c/ga-savannah-cat-rescue`.
+1. Open [`/`](https://myproblem.app/) — the room is on the page (`#room`), or use `/c/mp-general` / `/c/ga-savannah-cat-rescue`.
 2. **Talk** in the room composer — that *is* submit.
-3. Or use **Type / speak / video**:
+3. Media from the room tools (or `?submit=1` overlay on `/c` pages):
    - Text → `POST /api/chat/post` → Clevertree host → IRC (`#mp-general` by default).
    - Speak / video / file → `POST /api/chat-media/upload` (Bunny `chat-public/…`) → post CDN URL + `[[mp:media …]]` marker into the same channel.
 4. `/submit` **client-redirects** to `/#room` (no `SubmitTicketForm`, no tip UUID).

@@ -72,7 +72,7 @@ function wsBaseFromHttp(httpBase: string): string {
 
 /**
  * Mounts shared Clevertree room (no gather). Always a public IRC room.
- * Prefer header ChatLauncher for marketing pages; use this on dedicated /c routes.
+ * Used on the homepage embed and dedicated /c routes.
  */
 export function PublicRoomMount({ channel, className }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);

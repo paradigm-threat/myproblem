@@ -164,11 +164,7 @@ export function SubmitProblemOverlay({
       };
       rec.start();
       setRecording(true);
-      setStatus(
-        video
-          ? "Recording video… tap stop when done. This posts publicly."
-          : "Recording… tap stop when done. This posts publicly.",
-      );
+      setStatus(null);
     } catch {
       setStatus("Microphone/camera permission needed, or use Type instead.");
     }
@@ -179,9 +175,20 @@ export function SubmitProblemOverlay({
       mediaRef.current.stop();
     }
     setRecording(false);
+    setStatus("Uploading, then posting to the room…");
   }
 
   if (!open) return null;
+
+  const recordingLive =
+    (mode === "speak" || mode === "video") && recording && !busy;
+  const title = recordingLive
+    ? mode === "video"
+      ? "Recording video"
+      : "Recording audio"
+    : busy && (mode === "speak" || mode === "video")
+      ? "Posting…"
+      : "Submit your problem";
 
   return (
     <div
@@ -202,12 +209,22 @@ export function SubmitProblemOverlay({
         >
           ×
         </button>
-        <p className="submit-overlay-eyebrow">Public room · {channel.ircChannel}</p>
-        <h2 id="submit-overlay-title">Submit your problem</h2>
-        <p className="submit-overlay-lead">
-          Everything you send goes to this <strong>public</strong> IRC channel.
-          People and AI can see it. There is no private mode on this path.
+        <p className="submit-overlay-eyebrow">
+          Public room · {channel.ircChannel}
         </p>
+        <h2 id="submit-overlay-title">{title}</h2>
+        {recordingLive ? (
+          <p className="submit-overlay-lead">
+            <span className="submit-overlay-rec-dot" aria-hidden="true" />
+            Recording now. Stop posts it to {channel.ircChannel}. Discard with
+            Cancel.
+          </p>
+        ) : mode === "pick" || mode === "type" ? (
+          <p className="submit-overlay-lead">
+            Posts go to this public IRC channel. People and AI can see them —
+            there is no private mode here.
+          </p>
+        ) : null}
 
         {mode === "pick" ? (
           <div className="submit-overlay-actions">
@@ -291,13 +308,13 @@ export function SubmitProblemOverlay({
                 disabled={busy || !text.trim()}
                 onClick={() => void postToChannel(text.trim())}
               >
-                Post publicly
+                Post to {channel.ircChannel}
               </button>
             </div>
           </div>
         ) : null}
 
-        {(mode === "speak" || mode === "video") && recording ? (
+        {recordingLive ? (
           <div className="submit-overlay-actions">
             <button
               type="button"
@@ -305,7 +322,7 @@ export function SubmitProblemOverlay({
               onClick={stopCapture}
               disabled={busy}
             >
-              Stop &amp; post publicly
+              Stop and post
             </button>
             <button
               type="button"
@@ -316,7 +333,7 @@ export function SubmitProblemOverlay({
                 setStatus(null);
               }}
             >
-              Cancel
+              Cancel recording
             </button>
           </div>
         ) : null}

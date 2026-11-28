@@ -39,6 +39,8 @@ export function SiteHeader({ variant = "home" }: Props) {
   const panelId = useId();
   const pathname = usePathname();
   const links = variant === "demo" ? DEMO_LINKS : HOME_LINKS;
+  /** Homepage already embeds the room — no second Chat overlay control. */
+  const roomOnPage = pathname === "/";
 
   useEffect(() => {
     if (!open) return;
@@ -96,15 +98,17 @@ export function SiteHeader({ variant = "home" }: Props) {
             </nav>
 
             <div className="nav-actions">
-              <button
-                type="button"
-                id={SITE_CHAT_BTN_ID}
-                className="nav-chat-btn"
-                aria-label="Open public chat"
-                aria-pressed="false"
-              >
-                Chat
-              </button>
+              {roomOnPage ? null : (
+                <button
+                  type="button"
+                  id={SITE_CHAT_BTN_ID}
+                  className="nav-chat-btn"
+                  aria-label="Open public chat"
+                  aria-pressed="false"
+                >
+                  Chat
+                </button>
+              )}
               <ThemeToggle />
               <button
                 type="button"
@@ -127,16 +131,22 @@ export function SiteHeader({ variant = "home" }: Props) {
           >
             <ul className="nav-panel-list">
               <li>
-                <button
-                  type="button"
-                  className="nav-panel-chat"
-                  onClick={() => {
-                    close();
-                    document.getElementById(SITE_CHAT_BTN_ID)?.click();
-                  }}
-                >
-                  Open public chat
-                </button>
+                {roomOnPage ? (
+                  <Link href="/#room" onClick={close}>
+                    Public room
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    className="nav-panel-chat"
+                    onClick={() => {
+                      close();
+                      document.getElementById(SITE_CHAT_BTN_ID)?.click();
+                    }}
+                  >
+                    Open public chat
+                  </button>
+                )}
               </li>
               {links.map((item) => (
                 <li key={item.href + item.label}>
@@ -149,7 +159,7 @@ export function SiteHeader({ variant = "home" }: Props) {
           </nav>
         </div>
       </header>
-      <ChatLauncherBoot />
+      <ChatLauncherBoot enabled={!roomOnPage} />
     </>
   );
 }

@@ -1870,18 +1870,14 @@ section h2 {
 
 .hero-chat .hero-lead {
   max-width: 34rem;
+  margin-bottom: 0;
   color: var(--text-secondary, var(--muted));
-}
-
-.hero-chat .cta-row {
-  margin-top: 0.15rem;
-  margin-bottom: 1.5rem;
 }
 
 .hero-chat-room {
   position: relative;
   z-index: 1;
-  margin-top: 0;
+  margin-top: 1.15rem;
   margin-bottom: 1.75rem;
   scroll-margin-top: 5.5rem;
 }
@@ -1901,7 +1897,7 @@ section h2 {
   gap: 0.65rem 1rem;
 }
 
-/* Homepage: no shell toolbar strip — room is the surface; CTAs live in the hero */
+/* Homepage: room is the surface — only the hidden channel menu floats */
 .public-chat-shell.is-compact {
   gap: 0;
 }
@@ -1916,20 +1912,6 @@ section h2 {
   padding: 0;
   gap: 0.35rem;
   justify-content: flex-end;
-  pointer-events: none;
-}
-
-.public-chat-shell.is-compact .public-chat-toolbar-copy {
-  display: none;
-}
-
-.public-chat-shell.is-compact .public-chat-toolbar-actions {
-  pointer-events: auto;
-}
-
-.public-chat-shell.is-compact #submit-problem-cta {
-  /* Media CTA is in the hero on homepage; keep only the hidden rooms menu */
-  display: none;
 }
 
 .public-chat-shell.is-compact .channel-menu-trigger {
@@ -1979,6 +1961,36 @@ section h2 {
   /* Site chrome frame only — room theme paints .room independently */
   background: var(--surface-inset);
   box-shadow: var(--shadow-raised);
+}
+
+/* Extension present: no in-page room / WS — Open control only */
+.public-room-stub {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: min(68vh, 640px);
+  min-height: 420px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(
+      600px 320px at 50% 40%,
+      color-mix(in srgb, var(--commons, #285c46) 12%, transparent),
+      transparent 70%
+    ),
+    var(--surface-inset);
+  box-shadow: var(--shadow-raised);
+}
+
+.public-chat-shell.is-checking .public-room-stub {
+  opacity: 0.55;
+}
+
+.public-room-stub-open {
+  min-width: min(16rem, 80vw);
+  min-height: 2.75rem;
 }
 
 .public-room-mount .room,
@@ -2138,6 +2150,27 @@ section h2 {
   font-size: 0.95rem;
 }
 
+.submit-overlay-rec-dot {
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-right: 0.4rem;
+  border-radius: 50%;
+  background: #e85d5d;
+  vertical-align: 0.05em;
+  animation: submit-overlay-pulse 1.1s ease-in-out infinite;
+}
+
+@keyframes submit-overlay-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
 .submit-overlay-actions {
   display: flex;
   flex-direction: column;
@@ -2181,7 +2214,8 @@ section h2 {
     padding: 1rem 0 0.75rem;
   }
 
-  .public-room-mount {
+  .public-room-mount,
+  .public-room-stub {
     height: min(62vh, 560px);
     min-height: 360px;
   }

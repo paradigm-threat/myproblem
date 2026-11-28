@@ -2,27 +2,36 @@
 
 import { useCallback, useEffect, useState } from "react";
 import type { ChatChannel } from "@/lib/chat/channels";
+import { openPublicChat } from "@/lib/chat/launcher";
+import { useClevertreeExtensionPresence } from "@/hooks/useClevertreeExtensionPresence";
 import { HiddenChannelMenu } from "./HiddenChannelMenu";
 import { PublicRoomMount } from "./PublicRoomMount";
 import { SubmitProblemOverlay } from "./SubmitProblemOverlay";
 
 type Props = {
   channel: ChatChannel;
-  /** Open media/type overlay on mount */
+  /** Open media/type overlay on mount (?submit=1) */
   openSubmit?: boolean;
   /**
-   * Homepage embed: slim strip (channel + media CTA only).
-   * Channel pages keep the fuller toolbar.
+   * Homepage embed: room only (+ hidden channel menu).
+   * Dedicated /c pages keep a short channel toolbar.
    */
   compact?: boolean;
 };
 
+/**
+ * When the Clevertree Chat extension is present, skip the in-page room
+ * (no second WebSocket) and show a single Open control for the side panel.
+ */
 export function PublicChatShell({
   channel,
   openSubmit = false,
   compact = false,
 }: Props) {
+  const presence = useClevertreeExtensionPresence();
+  const extensionExclusive = presence === "present";
   const [submitOpen, setSubmitOpen] = useState(openSubmit);
+  const [opening, setOpening] = useState(false);
 
   const focusComposer = useCallback(() => {
     const root = document.getElementById("room");
@@ -35,8 +44,30 @@ export function PublicChatShell({
     }, 250);
   }, []);
 
+  const openExtension = useCallback(async () => {
+    setOpening(true);
+    try {
+      await openPublicChat(channel, { extensionOnly: true });
+    } finally {
+      setOpening(false);
+    }
+  }, [channel]);
+
   useEffect(() => {
     if (typeof window === "undefined") return;
+    if (extensionExclusive) {
+      // Extension owns the live room — do not open submit overlay chrome.
+      setSubmitOpen(false);
+      if (window.location.hash === "#room") {
+        document.getElementById("room")?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+      }
+      return;
+    }
+    if (presence === "checking") return;
+
     const params = new URLSearchParams(window.location.search);
     const wantsSubmit =
       params.get("submit") === "1" || params.get("submit") === "true";
@@ -53,7 +84,45 @@ export function PublicChatShell({
     };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
-  }, [focusComposer]);
+  }, [extensionExclusive, presence, focusComposer]);
+
+  if (presence === "checking") {
+    return (
+      <div
+        className={
+          compact
+            ? "public-chat-shell is-compact is-checking"
+            : "public-chat-shell is-checking"
+        }
+        aria-busy="true"
+      >
+        <div className="public-room-stub" aria-hidden="true" />
+      </div>
+    );
+  }
+
+  if (extensionExclusive) {
+    return (
+      <div
+        className={
+          compact
+            ? "public-chat-shell is-compact is-extension"
+            : "public-chat-shell is-extension"
+        }
+      >
+        <div className="public-room-stub">
+          <button
+            type="button"
+            className="btn-primary public-room-stub-open"
+            onClick={() => void openExtension()}
+            disabled={opening}
+          >
+            {opening ? "Opening…" : "Open Clevertree Chat"}
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div
@@ -62,37 +131,25 @@ export function PublicChatShell({
       }
     >
       <div className="public-chat-toolbar">
-        <div className="public-chat-toolbar-copy">
-          <p className="public-chat-channel">
-            <code>{channel.ircChannel}</code>
-            {!compact ? <span>{channel.title}</span> : null}
-          </p>
-          {!compact ? (
-            <p className="public-chat-hint">
-              Public help room — history loads from IRC when connected. Posts
-              are visible. Public chat and AI stay free.
+        {!compact ? (
+          <div className="public-chat-toolbar-copy">
+            <p className="public-chat-channel">
+              <code>{channel.ircChannel}</code>
+              <span>{channel.title}</span>
             </p>
-          ) : null}
-        </div>
+          </div>
+        ) : null}
         <div className="public-chat-toolbar-actions">
           {!compact ? (
             <button
               type="button"
-              className="btn-primary"
-              id="ask-in-room-cta"
-              onClick={focusComposer}
+              className="btn-secondary"
+              id="submit-problem-cta"
+              onClick={() => setSubmitOpen(true)}
             >
-              Ask in this room
+              Record or attach
             </button>
           ) : null}
-          <button
-            type="button"
-            className={compact ? "btn-primary" : "btn-secondary"}
-            id="submit-problem-cta"
-            onClick={() => setSubmitOpen(true)}
-          >
-            Type / speak / video
-          </button>
           <HiddenChannelMenu current={channel} />
         </div>
       </div>
