@@ -115,6 +115,21 @@ export async function saveBatchMeta(
   if (!put.ok) {
     throw new Error(put.error);
   }
+  const { notifyHostInboxIndex } = await import("@/lib/inbox/notifyHost");
+  void notifyHostInboxIndex({
+    object_id: put.object_id,
+    source_user: put.source_user,
+    kind: "networker",
+    url: put.url,
+    urls: put.urls,
+    path: put.path,
+    paths: put.paths,
+    sha256: put.sha256,
+    mime: "application/json",
+    filename: "meta.json",
+    bytes: Buffer.byteLength(body, "utf8"),
+    meta: { group_key: meta.group_key, networker_id: meta.networker_id },
+  });
   return {
     networker_id: meta.networker_id,
     group_key: meta.group_key,

@@ -83,6 +83,21 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: result.error }, { status });
   }
 
+  const { notifyHostInboxIndex } = await import("@/lib/inbox/notifyHost");
+  void notifyHostInboxIndex({
+    object_id: result.object_id,
+    source_user: result.source_user,
+    kind: result.kind,
+    url: result.url,
+    urls: result.urls,
+    path: result.path,
+    paths: result.paths,
+    sha256: result.sha256,
+    mime: result.mime,
+    filename,
+    bytes: buf.byteLength,
+  });
+
   return NextResponse.json({
     ok: true,
     object_id: result.object_id,

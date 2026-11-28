@@ -5,6 +5,7 @@ import {
   formatInboxMarker,
   putInboxObject,
 } from "@/lib/inbox/bunny";
+import { notifyHostInboxIndex } from "@/lib/inbox/notifyHost";
 
 const MAX_BYTES = 40 * 1024 * 1024;
 
@@ -69,6 +70,28 @@ export async function POST(req: Request) {
     );
   }
 
+  const marker = formatInboxMarker({
+    objectId: result.object_id,
+    url: result.url,
+    kind: "chat",
+    sourceUser: result.source_user,
+  });
+
+  void notifyHostInboxIndex({
+    object_id: result.object_id,
+    source_user: result.source_user,
+    kind: "chat",
+    url: result.url,
+    urls: result.urls,
+    path: result.path,
+    paths: result.paths,
+    sha256: result.sha256,
+    mime: result.mime,
+    filename: file.name || `upload.${kind}`,
+    bytes: buf.byteLength,
+    meta: { channel: ch.ircChannel, declared_kind: kind },
+  });
+
   return NextResponse.json({
     ok: true,
     url: result.url,
@@ -81,11 +104,7 @@ export async function POST(req: Request) {
     object_id: result.object_id,
     source_user: result.source_user,
     replaced: result.replaced,
-    marker_inbox: formatInboxMarker({
-      objectId: result.object_id,
-      url: result.url,
-      kind: "chat",
-      sourceUser: result.source_user,
-    }),
+    marker,
+    marker_inbox: marker,
   });
 }

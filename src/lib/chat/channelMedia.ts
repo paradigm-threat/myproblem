@@ -15,9 +15,10 @@ export type ChannelMediaItem = {
 };
 
 const MARKER_RE = /\[\[mp:media\s+([^\]]+)\]\]/gi;
+const INBOX_MARKER_RE = /\[\[mp:inbox\s+([^\]]+)\]\]/gi;
 const ATTR_RE = /(\w+)=([^\s\]]+)/g;
 const URL_RE = /https?:\/\/[^\s<>"']+/gi;
-const BUNNY_HINT = /b-cdn\.net|bunnycdn|chat-public\//i;
+const BUNNY_HINT = /b-cdn\.net|bunnycdn|chat-public\/|\/inbox\//i;
 const AUDIO_EXT = [".wav", ".mp3", ".m4a", ".ogg", ".opus", ".flac", ".aac"];
 const VIDEO_EXT = [".mp4", ".mov", ".mkv", ".webm"];
 
@@ -25,6 +26,10 @@ export function formatChannelMediaPost(opts: {
   kind: ChannelMediaKind | string;
   url: string;
   channelIrc: string;
+  objectId?: string;
+  sourceUser?: string;
+  /** Prefer inbox marker when object id is known (default true). */
+  inbox?: boolean;
 }): string {
   const kind =
     opts.kind === "video" || opts.kind === "audio" || opts.kind === "file"
@@ -39,7 +44,14 @@ export function formatChannelMediaPost(opts: {
   const channel = opts.channelIrc.startsWith("#")
     ? opts.channelIrc
     : `#${opts.channelIrc}`;
-  // One physical line for IRC; batch scrapes url= / [[mp:media …]] for ASR/VL.
+  const useInbox = opts.inbox !== false && Boolean(opts.objectId);
+  if (useInbox && opts.objectId) {
+    const parts = [`id=${opts.objectId}`, `kind=chat`, `url=${opts.url}`];
+    if (opts.sourceUser) parts.push(`user=${opts.sourceUser}`);
+    // One physical line for IRC; ASR/VL scrape [[mp:inbox …]] / url=.
+    return `${label}: ${opts.url} [[mp:inbox ${parts.join(" ")}]]`;
+  }
+  // Legacy fallback when no inbox object id.
   return `${label}: ${opts.url} [[mp:media kind=${kind} url=${opts.url} channel=${channel}]]`;
 }
 
@@ -74,26 +86,30 @@ function parseAttrs(blob: string): Record<string, string> {
   return out;
 }
 
-/** Parse `[[mp:media …]]` markers (deduped by url). */
+/** Parse `[[mp:media …]]` / `[[mp:inbox …]]` markers (deduped by url). */
 export function parseChannelMediaMarkers(body: string): ChannelMediaItem[] {
   const text = body || "";
   const out: ChannelMediaItem[] = [];
   const seen = new Set<string>();
-  MARKER_RE.lastIndex = 0;
-  let match: RegExpExecArray | null;
-  while ((match = MARKER_RE.exec(text))) {
-    const attrs = parseAttrs(match[1] || "");
-    const url = (attrs.url || "").trim().replace(/[.,);]+$/, "");
-    if (!url.startsWith("http") || seen.has(url)) continue;
-    seen.add(url);
-    out.push({
-      kind: guessKind(url, attrs.kind || ""),
-      url,
-      channel: (attrs.channel || "").trim(),
-      raw: match[0],
-      source: "marker",
-    });
-  }
+  const consume = (re: RegExp) => {
+    re.lastIndex = 0;
+    let match: RegExpExecArray | null;
+    while ((match = re.exec(text))) {
+      const attrs = parseAttrs(match[1] || "");
+      const url = (attrs.url || "").trim().replace(/[.,);]+$/, "");
+      if (!url.startsWith("http") || seen.has(url)) continue;
+      seen.add(url);
+      out.push({
+        kind: guessKind(url, attrs.kind || ""),
+        url,
+        channel: (attrs.channel || "").trim(),
+        raw: match[0],
+        source: "marker",
+      });
+    }
+  };
+  consume(MARKER_RE);
+  consume(INBOX_MARKER_RE);
   return out;
 }
 

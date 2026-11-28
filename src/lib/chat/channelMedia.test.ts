@@ -8,7 +8,7 @@ import {
 } from "./channelMedia";
 
 describe("formatChannelMediaPost", () => {
-  it("emits one-line voice caption with mp:media marker", () => {
+  it("emits one-line voice caption with mp:media marker when no object id", () => {
     const line = formatChannelMediaPost({
       kind: "audio",
       url: "https://myproblem-stills.b-cdn.net/chat-public/mp-general/abc.webm",
@@ -19,6 +19,18 @@ describe("formatChannelMediaPost", () => {
     expect(line).toContain(
       "[[mp:media kind=audio url=https://myproblem-stills.b-cdn.net/chat-public/mp-general/abc.webm channel=#mp-general]]",
     );
+  });
+
+  it("emits mp:inbox marker when object id is known", () => {
+    const line = formatChannelMediaPost({
+      kind: "audio",
+      url: "https://cdn.example/inbox/chat/u1/oid1/a.webm",
+      channelIrc: "#mp-general",
+      objectId: "oid1",
+      sourceUser: "u1",
+    });
+    expect(line).toContain("[[mp:inbox id=oid1 kind=chat url=");
+    expect(line).toContain("user=u1");
   });
 
   it("labels video notes", () => {

@@ -113,17 +113,25 @@ export function SubmitProblemOverlay({
       const data = (await up.json().catch(() => ({}))) as {
         error?: string;
         url?: string;
+        object_id?: string;
+        source_user?: string;
+        marker?: string;
+        marker_inbox?: string;
       };
       if (!up.ok || !data.url) {
         throw new Error(data.error || `upload_${up.status}`);
       }
-      await postToChannel(
+      const caption =
+        data.marker ||
+        data.marker_inbox ||
         formatChannelMediaPost({
           kind,
           url: data.url,
           channelIrc: channel.ircChannel,
-        }),
-      );
+          objectId: data.object_id,
+          sourceUser: data.source_user,
+        });
+      await postToChannel(caption);
     } catch (e) {
       setStatus(
         e instanceof Error ? e.message : "Upload failed — try again.",
