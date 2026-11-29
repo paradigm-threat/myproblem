@@ -124,6 +124,21 @@ describe("public room intake contracts", () => {
     expect(read(`public/${ilRepo.si_markdown_path}`)).toMatch(/בקרוב/);
   });
 
+  it("every tr() key in the shipped room script exists in the shipped en and he packs", () => {
+    const js = read("public/chat-room/clevertree-room.js");
+    const keys = new Set<string>();
+    for (const m of js.matchAll(/\btr\(\s*"([a-zA-Z0-9_.]+)"/g)) keys.add(m[1]);
+    expect(keys.size).toBeGreaterThan(20);
+    const en = JSON.parse(read("public/chat-room/i18n/en.json"));
+    const he = JSON.parse(read("public/chat-room/i18n/he.json"));
+    const embedded = read("public/chat-room/i18n.js");
+    const missing: string[] = [];
+    for (const k of keys) {
+      if (!(k in en) || !(k in he) || !embedded.includes(`"${k}"`)) missing.push(k);
+    }
+    expect(missing).toEqual([]);
+  });
+
   it("room assets ship tracked-problems demo with lamp solved", () => {
     const catalog = JSON.parse(
       read("public/chat-room/tracked-problems.demo.json"),
