@@ -42,6 +42,27 @@
     },
   };
 
+  /** Room UI copy via language packs (fronts/room/i18n/*.json). */
+  function i18nApi() {
+    try {
+      if (typeof root !== "undefined" && root.ClevertreeI18n) return root.ClevertreeI18n;
+    } catch (e) {}
+    try {
+      if (typeof self !== "undefined" && self.ClevertreeI18n) return self.ClevertreeI18n;
+    } catch (e2) {}
+    try {
+      if (typeof globalThis !== "undefined" && globalThis.ClevertreeI18n) {
+        return globalThis.ClevertreeI18n;
+      }
+    } catch (e3) {}
+    return null;
+  }
+  function tr(key, vars) {
+    var api = i18nApi();
+    if (api && typeof api.t === "function") return api.t(key, vars);
+    return String(key || "");
+  }
+
   var BOT_NICKS = ["clevertree", "clevertree-si", "clevertree-ai", "relay-bot"];
   /** Separate from MyProblem site theme (`myproblem.theme`). */
   var THEME_KEY = "clevertree.room.theme";
@@ -509,10 +530,31 @@
   }
 
   function nickInitials(nick) {
-    var p = String(nick || "?").replace(/[^a-zA-Z0-9]/g, " ").trim().split(/\s+/);
-    if (!p[0]) return "?";
-    if (p.length === 1) return p[0].slice(0, 2).toUpperCase();
-    return (p[0][0] + p[1][0]).toUpperCase();
+    var raw = String(nick || "").trim();
+    if (!raw) return "?";
+    /* Letters/numbers from any script (Hebrew included); drop punctuation. */
+    var cleaned = raw.replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+    if (!cleaned) {
+      try {
+        return Array.from(raw).slice(0, 2).join("");
+      } catch (e) {
+        return raw.slice(0, 2);
+      }
+    }
+    var parts = cleaned.split(/\s+/);
+    function take(s, n) {
+      try {
+        return Array.from(s).slice(0, n).join("");
+      } catch (e2) {
+        return s.slice(0, n);
+      }
+    }
+    if (parts.length === 1) {
+      var one = take(parts[0], 2);
+      return /[a-z]/i.test(one) ? one.toUpperCase() : one;
+    }
+    var two = take(parts[0], 1) + take(parts[1], 1);
+    return /[a-z]/i.test(two) ? two.toUpperCase() : two;
   }
 
   function isBot(nick) {
@@ -579,7 +621,7 @@
             key +
             '" data-review="clear"><img src="' +
             url +
-            '" alt="Shared image" loading="lazy" decoding="async" /></figure>';
+            '" alt="' + esc(tr("room.sharedImage")) + '" loading="lazy" decoding="async" /></figure>';
         } else {
           html +=
             '<figure class="media media-image media-covered" data-media-key="' +
@@ -587,14 +629,14 @@
             '" data-review="' +
             esc(status) +
             '">' +
-            '<button type="button" class="shield" data-role="reveal-media" aria-label="Show image after AI review">' +
+            '<button type="button" class="shield" data-role="reveal-media" aria-label="' + esc(tr("room.revealImage")) + '">' +
             (status === "reject"
-              ? "Hidden — not cleared for this channel"
-              : "Covered until AI review — click to peek") +
+              ? tr("room.mediaHidden")
+              : tr("room.mediaCovered")) +
             "</button>" +
             '<img class="media-hidden" hidden src="' +
             url +
-            '" alt="Shared image" loading="lazy" decoding="async" />' +
+            '" alt="' + esc(tr("room.sharedImage")) + '" loading="lazy" decoding="async" />' +
             "</figure>";
         }
       } else if (it.kind === "audio") {
@@ -622,10 +664,10 @@
             '" data-review="' +
             esc(status) +
             '">' +
-            '<button type="button" class="shield" data-role="reveal-media" aria-label="Show video after AI review">' +
+            '<button type="button" class="shield" data-role="reveal-media" aria-label="' + esc(tr("room.revealVideo")) + '">' +
             (status === "reject"
-              ? "Hidden — not cleared for this channel"
-              : "Covered until AI review — click to peek (muted)") +
+              ? tr("room.mediaHidden")
+              : tr("room.mediaCoveredMuted")) +
             "</button>" +
             '<video class="media-hidden" hidden muted playsinline preload="metadata" data-role="room-video" src="' +
             url +
@@ -634,7 +676,7 @@
         }
       } else if (it.kind === "pdf" || it.kind === "text" || it.kind === "file") {
         var label =
-          it.kind === "pdf" ? "PDF" : it.kind === "text" ? "Text file" : "File";
+          it.kind === "pdf" ? tr("room.filePdf") : it.kind === "text" ? tr("room.fileText") : tr("room.fileGeneric");
         html +=
           '<div class="media media-file" data-media-key="' +
           key +
@@ -808,7 +850,7 @@
 
   function shellHtml(opts) {
     var ch = esc(opts.channel || "#web");
-    var title = esc(opts.title || "Public room");
+    var title = esc(opts.title || tr("room.publicTitle"));
     var mode = opts.mode || "page";
     var nw = !!opts.showNetworker;
     var nwDisabled = !!opts.networkerDisabled;
@@ -817,143 +859,273 @@
         ? '<div class="surface-label"><span>Chrome side panel · Clevertree</span><span>ROOM</span></div>'
         : "";
     var nwBar = nw
-      ? '<div class="networker-bar" data-role="networker-bar" aria-label="Networker">' +
+      ? '<div class="networker-bar" data-role="networker-bar" aria-label="' +
+        esc(tr("networker.label")) +
+        '">' +
         '<button type="button" class="track" data-role="track" aria-pressed="false">Track group</button>' +
         '<button type="button" data-role="gather">Gather</button>' +
         '<button type="button" data-role="refresh">Refresh</button>' +
         "</div>"
       : nwDisabled
         ? '<div class="networker-bar networker-bar-disabled" data-role="networker-bar" role="status">' +
-          "Networker mode disabled. Site not recognized as a social network." +
+          esc(tr("networker.disabled")) +
           "</div>"
         : "";
     return (
       sideLabel +
       nwBar +
       '<div class="menu-backdrop" data-role="menu-backdrop" hidden></div>' +
-      '<nav class="menu-drawer" data-role="menu-drawer" id="ct-room-drawer" aria-label="Room menu" hidden>' +
+      '<nav class="menu-drawer" data-role="menu-drawer" id="ct-room-drawer" aria-label="' +
+      esc(tr("room.menu")) +
+      '" hidden>' +
       '<div class="menu-drawer-top">' +
       '<div class="menu-brand">Clevertree <small>Chat</small></div>' +
-      '<button type="button" class="menu-close" data-role="menu-close" aria-label="Close menu">' +
+      '<button type="button" class="menu-close" data-role="menu-close" aria-label="' +
+      esc(tr("room.closeMenu")) +
+      '">' +
       ICON_CLOSE +
       "</button></div>" +
-      '<p class="menu-conn" data-role="status"><span class="dot" data-role="conn-dot"></span><strong data-role="conn">Connecting…</strong><span class="mirror" data-role="mirror"></span></p>' +
+      '<p class="menu-conn" data-role="status"><span class="dot" data-role="conn-dot"></span><strong data-role="conn">' +
+      esc(tr("room.connecting")) +
+      '</strong><span class="mirror" data-role="mirror"></span></p>' +
       '<h2 class="menu-room-title" data-role="menu-room-title">' +
       title +
       "</h2>" +
       '<div class="menu-section">' +
-      '<label class="menu-label">Layout</label>' +
+      '<label class="menu-label">' +
+      esc(tr("layout.label")) +
+      "</label>" +
       '<div class="layout-switch-wrap" data-role="layout-switch-wrap">' +
-      '<button type="button" class="layout-switch" data-role="layout-switch" aria-haspopup="listbox" aria-expanded="false" title="Layout mode" aria-label="Layout mode">' +
-      '<span data-role="layout-label">Chat log</span>' +
+      '<button type="button" class="layout-switch" data-role="layout-switch" aria-haspopup="listbox" aria-expanded="false" title="' +
+      esc(tr("layout.mode")) +
+      '" aria-label="' +
+      esc(tr("layout.mode")) +
+      '">' +
+      '<span data-role="layout-label">' +
+      esc(tr("layout.chat")) +
+      "</span>" +
       ICON_CARET +
       "</button>" +
-      '<div class="layout-menu" data-role="layout-menu" role="listbox" aria-label="Layout modes" hidden>' +
-      '<button type="button" class="layout-option" role="option" data-layout="chat">Chat log</button>' +
-      '<button type="button" class="layout-option" role="option" data-layout="si">AI findings</button>' +
-      '<button type="button" class="layout-option" role="option" data-layout="split">Split</button>' +
+      '<div class="layout-menu" data-role="layout-menu" role="listbox" aria-label="' +
+      esc(tr("layout.modes")) +
+      '" hidden>' +
+      '<button type="button" class="layout-option" role="option" data-layout="chat">' +
+      esc(tr("layout.chat")) +
+      "</button>" +
+      '<button type="button" class="layout-option" role="option" data-layout="si">' +
+      esc(tr("layout.si")) +
+      "</button>" +
+      '<button type="button" class="layout-option" role="option" data-layout="split">' +
+      esc(tr("layout.split")) +
+      "</button>" +
       "</div></div></div>" +
       '<div class="menu-section">' +
-      '<label class="menu-label">Theme</label>' +
-      '<button type="button" class="theme-toggle menu-theme" data-role="theme-toggle" aria-label="Toggle room theme"></button>' +
+      '<label class="menu-label">' +
+      esc(tr("theme.label")) +
+      "</label>" +
+      '<button type="button" class="theme-toggle menu-theme" data-role="theme-toggle" aria-label="' +
+      esc(tr("theme.toggle")) +
+      '"></button>' +
       "</div>" +
-      /* Simple: nick display + editable name (bound to the composer nick input). */
       '<div class="menu-section" data-role="nick-section">' +
-      '<label class="menu-label" for="ct-room-menu-nick">Name</label>' +
-      '<p class="menu-identity-nick">Nick: <strong data-role="identity-nick">—</strong> ' +
-      '<span class="menu-lock-badge" data-role="identity-locked" hidden aria-hidden="true">Locked</span></p>' +
-      '<label class="menu-field"><span>Change name</span>' +
-      '<input type="text" id="ct-room-menu-nick" class="menu-input" data-role="menu-nick-input" maxlength="32" spellcheck="false" autocomplete="off" autocapitalize="off" enterkeyhint="done" placeholder="Your name" />' +
+      '<label class="menu-label" for="ct-room-menu-nick">' +
+      esc(tr("nick.label")) +
+      "</label>" +
+      '<p class="menu-identity-nick">' +
+      esc(tr("nick.prefix")) +
+      ' <strong data-role="identity-nick">—</strong> ' +
+      '<span class="menu-lock-badge" data-role="identity-locked" hidden aria-hidden="true">' +
+      esc(tr("nick.locked")) +
+      "</span></p>" +
+      '<label class="menu-field"><span>' +
+      esc(tr("nick.change")) +
+      "</span>" +
+      '<input type="text" id="ct-room-menu-nick" class="menu-input" data-role="menu-nick-input" maxlength="32" spellcheck="false" autocomplete="off" autocapitalize="off" enterkeyhint="done" placeholder="' +
+      esc(tr("nick.placeholder")) +
+      '" />' +
       "</label>" +
       '<p class="menu-hint" data-role="identity-status" hidden></p>' +
       "</div>" +
-      /* Advanced: collapsed every time the drawer opens; not persisted. */
       '<div class="menu-section menu-advanced" data-role="advanced-section">' +
       '<button type="button" class="menu-disclosure" data-role="advanced-toggle" id="ct-room-advanced-btn" aria-expanded="false" aria-controls="ct-room-advanced">' +
-      "<span>Advanced</span>" +
+      "<span>" +
+      esc(tr("menu.advanced")) +
+      "</span>" +
       ICON_CARET +
       "</button>" +
       '<div class="menu-advanced-panel" data-role="advanced-panel" id="ct-room-advanced" role="group" aria-labelledby="ct-room-advanced-btn" hidden>' +
       '<div class="menu-section" data-role="affirm-section">' +
-      '<label class="menu-label" id="ct-room-affirm-label">Confirmations</label>' +
+      '<label class="menu-label" id="ct-room-affirm-label">' +
+      esc(tr("menu.confirmations")) +
+      "</label>" +
       '<div class="menu-switch-row">' +
       '<button type="button" class="menu-switch" role="switch" data-role="affirm-disabled-switch" aria-checked="false" aria-labelledby="ct-room-affirm-text">' +
       '<span class="menu-switch-knob" aria-hidden="true"></span></button>' +
-      '<span class="menu-switch-text" id="ct-room-affirm-text">Skip ownership / content confirmations (this device)</span>' +
+      '<span class="menu-switch-text" id="ct-room-affirm-text">' +
+      esc(tr("menu.affirmSkip")) +
+      "</span>" +
       "</div>" +
-      '<p class="menu-hint">Turning this off restores the confirmations before movies and other covered content play.</p>' +
+      '<p class="menu-hint">' +
+      esc(tr("menu.affirmHint")) +
+      "</p>" +
       "</div>" +
       '<div class="menu-section" data-role="identity-section">' +
-      '<label class="menu-label">Identity security</label>' +
-      '<p class="menu-hint">Free to chat under any name. A passkey protects your nick across browsers. IRC account (SASL) comes later.</p>' +
+      '<label class="menu-label">' +
+      esc(tr("menu.identity")) +
+      "</label>" +
+      '<p class="menu-hint">' +
+      esc(tr("menu.identityHint")) +
+      "</p>" +
       '<div class="menu-identity-actions">' +
-      '<button type="button" class="menu-action" data-role="passkey-register">Register passkey</button>' +
-      '<button type="button" class="menu-action" data-role="passkey-login">Sign in with passkey</button>' +
+      '<button type="button" class="menu-action" data-role="passkey-register">' +
+      esc(tr("menu.passkeyRegister")) +
+      "</button>" +
+      '<button type="button" class="menu-action" data-role="passkey-login">' +
+      esc(tr("menu.passkeyLogin")) +
+      "</button>" +
       "</div>" +
-      '<label class="menu-gap">Nick passphrase (optional)' +
-      '<input type="password" class="menu-input" data-role="nick-passphrase" autocomplete="new-password" placeholder="Set or reclaim" />' +
+      '<label class="menu-gap">' +
+      esc(tr("menu.passphraseLabel")) +
+      '<input type="password" class="menu-input" data-role="nick-passphrase" autocomplete="new-password" placeholder="' +
+      esc(tr("menu.passphrasePlaceholder")) +
+      '" />' +
       "</label>" +
       '<div class="menu-identity-actions">' +
-      '<button type="button" class="menu-action" data-role="nick-passphrase-set">Lock with passphrase</button>' +
-      '<button type="button" class="menu-action" data-role="nick-passphrase-reclaim">Reclaim nick</button>' +
+      '<button type="button" class="menu-action" data-role="nick-passphrase-set">' +
+      esc(tr("menu.passphraseLock")) +
+      "</button>" +
+      '<button type="button" class="menu-action" data-role="nick-passphrase-reclaim">' +
+      esc(tr("menu.passphraseReclaim")) +
+      "</button>" +
       "</div>" +
       "</div>" +
       '<div class="menu-section" data-role="coalesce-section">' +
-      '<label class="menu-label">Posts</label>' +
-      '<select class="menu-select" data-role="coalesce-mode" aria-label="How successive posts appear">' +
-      '<option value="normal">Normal (each line separate)</option>' +
-      '<option value="combined">Combined (one section, keep lines)</option>' +
-      '<option value="paragraph">Combined paragraph</option>' +
+      '<label class="menu-label">' +
+      esc(tr("menu.posts")) +
+      "</label>" +
+      '<select class="menu-select" data-role="coalesce-mode" aria-label="' +
+      esc(tr("menu.coalesceAria")) +
+      '">' +
+      '<option value="normal">' +
+      esc(tr("menu.coalesceNormal")) +
+      "</option>" +
+      '<option value="combined">' +
+      esc(tr("menu.coalesceCombined")) +
+      "</option>" +
+      '<option value="paragraph">' +
+      esc(tr("menu.coalesceParagraph")) +
+      "</option>" +
       "</select>" +
       '<label class="menu-gap">' +
-      "<span>Gap (minutes)</span>" +
+      "<span>" +
+      esc(tr("menu.coalesceGap")) +
+      "</span>" +
       '<input type="number" data-role="coalesce-gap" min="1" max="120" step="1" value="15" />' +
       "</label>" +
-      '<p class="menu-hint">Visual only — server history stays untouched. Gap applies when combining.</p>' +
+      '<p class="menu-hint">' +
+      esc(tr("menu.coalesceHint")) +
+      "</p>" +
       "</div>" +
       '<div class="menu-section">' +
-      '<label class="menu-label">Orientation</label>' +
-      '<div class="orient-toggle" role="group" aria-label="Board orientation">' +
-      '<button type="button" class="orient-option" data-role="orient-left" data-orient="left" aria-pressed="true">Left</button>' +
-      '<button type="button" class="orient-option" data-role="orient-right" data-orient="right" aria-pressed="false">Right</button>' +
+      '<label class="menu-label">' +
+      esc(tr("menu.orientation")) +
+      "</label>" +
+      '<div class="orient-toggle" role="group" aria-label="' +
+      esc(tr("menu.orientationAria")) +
+      '">' +
+      '<button type="button" class="orient-option" data-role="orient-left" data-orient="left" aria-pressed="true">' +
+      esc(tr("menu.orientLeft")) +
+      "</button>" +
+      '<button type="button" class="orient-option" data-role="orient-right" data-orient="right" aria-pressed="false">' +
+      esc(tr("menu.orientRight")) +
+      "</button>" +
       "</div>" +
-      '<p class="menu-hint">Menu + SI share a side; chat log and draft stack on the opposite side.</p>' +
+      '<p class="menu-hint">' +
+      esc(tr("menu.orientHint")) +
+      "</p>" +
       "</div>" +
       '<div class="menu-section" data-role="ext-pref-section" hidden>' +
-      '<label class="menu-label">External player</label>' +
-      '<button type="button" class="menu-action" data-role="ext-pref-reset">Reset external player choice</button>' +
-      '<p class="menu-hint">Asks again which player to use for videos the browser cannot play.</p>' +
+      '<label class="menu-label">' +
+      esc(tr("menu.externalPlayer")) +
+      "</label>" +
+      '<button type="button" class="menu-action" data-role="ext-pref-reset">' +
+      esc(tr("menu.externalPlayerReset")) +
+      "</button>" +
+      '<p class="menu-hint">' +
+      esc(tr("menu.externalPlayerHint")) +
+      "</p>" +
+      "</div>" +
+      '<div class="menu-section" data-role="ext-open-section" hidden>' +
+      '<label class="menu-label">' +
+      esc(tr("menu.extension")) +
+      "</label>" +
+      '<button type="button" class="menu-action" data-role="ext-open-menu">' +
+      esc(tr("menu.extensionOpen")) +
+      "</button>" +
+      '<p class="menu-hint">' +
+      esc(tr("menu.extensionHint")) +
+      "</p>" +
+      "</div>" +
+      '<div class="menu-section" data-role="site-links-section">' +
+      '<label class="menu-label">' +
+      esc(tr("menu.about")) +
+      "</label>" +
+      '<div class="menu-identity-actions">' +
+      '<a class="menu-action" href="/extension">' +
+      esc(tr("menu.getExtension")) +
+      "</a>" +
+      '<a class="menu-action" href="/dev">' +
+      esc(tr("menu.devBrief")) +
+      "</a>" +
+      '<a class="menu-action" href="/forest">' +
+      esc(tr("menu.forest")) +
+      "</a>" +
+      "</div>" +
       "</div>" +
       '<p class="menu-hint" data-role="ext-id-diag" hidden></p>' +
       "</div></div></nav>" +
       '<div class="body" data-role="body" aria-label="' +
       title +
       '">' +
-      '<aside class="si-panel si-collapsed" data-role="si" aria-label="AI-organized findings">' +
+      '<aside class="si-panel si-collapsed" data-role="si" aria-label="' +
+      esc(tr("si.panel")) +
+      '">' +
       '<header class="si-rail-head" data-role="si-head">' +
-      '<button type="button" class="menu-fab" data-role="menu-fab" aria-label="Open menu" aria-expanded="false" aria-controls="ct-room-drawer">' +
+      '<button type="button" class="menu-fab" data-role="menu-fab" aria-label="' +
+      esc(tr("room.openMenu")) +
+      '" aria-expanded="false" aria-controls="ct-room-drawer">' +
       ICON_MENU +
       "</button>" +
-      '<div class="si-tabs" data-role="si-tabs" role="tablist" aria-label="Findings tabs" hidden>' +
-      /* Last item in the tab scroller so it travels with the tabs. */
-      '<button type="button" class="si-close-tabs" data-role="si-close-tabs" hidden aria-label="Close all tabs">' +
+      '<div class="si-tabs" data-role="si-tabs" role="tablist" aria-label="' +
+      esc(tr("si.tabs")) +
+      '" hidden>' +
+      '<button type="button" class="si-close-tabs" data-role="si-close-tabs" hidden aria-label="' +
+      esc(tr("si.closeTabs")) +
+      '">' +
       ICON_CLOSE_ALL +
       "</button>" +
       "</div>" +
       (nw
-        ? '<p class="networker-mode-label" data-role="networker-mode-label">Networker</p>'
+        ? '<p class="networker-mode-label" data-role="networker-mode-label">' +
+          esc(tr("networker.label")) +
+          "</p>"
         : "") +
       '<div class="si-rail-actions" data-role="si-rail-actions">' +
-      /* Always visible: "Open Chat" when the extension is present, else
-       * "Hide chat" / "Show chat" toggles the chat stack. */
-      '<button type="button" class="si-ext-open" data-role="ext-open" data-mode="hide" aria-label="Hide chat" aria-expanded="true">' +
-      "Hide chat" +
+      '<button type="button" class="si-ext-open" data-role="ext-open" data-mode="hide" aria-label="' +
+      esc(tr("rail.hideChat")) +
+      '" aria-expanded="true">' +
+      esc(tr("rail.hideChat")) +
       "</button>" +
-      '<button type="button" class="si-share" data-role="si-share" hidden aria-label="Share link">' +
+      '<button type="button" class="si-share" data-role="si-share" hidden aria-label="' +
+      esc(tr("si.share")) +
+      '">' +
       ICON_SHARE +
       "</button>" +
-      /* Right of Share: whole room full screen (Fullscreen API + CSS fallback). */
-      '<button type="button" class="si-fullscreen" data-role="si-fullscreen" aria-label="Enter full screen" aria-pressed="false" title="Full screen">' +
+      '<button type="button" class="si-fullscreen" data-role="si-fullscreen" aria-label="' +
+      esc(tr("si.enterFullscreen")) +
+      '" aria-pressed="false" title="' +
+      esc(tr("si.fullscreen")) +
+      '">' +
       ICON_EXPAND +
       "</button>" +
       "</div>" +
@@ -961,7 +1133,9 @@
       '<div class="si-strip-body si-tab-panes" data-role="si-panes" hidden></div>' +
       '<div class="si-strip-body" data-role="ai-body"></div>' +
       "</aside>" +
-      '<div class="panel-gutter" data-role="gutter-si" role="separator" aria-orientation="vertical" aria-label="Resize findings panel" hidden></div>' +
+      '<div class="panel-gutter" data-role="gutter-si" role="separator" aria-orientation="vertical" aria-label="' +
+      esc(tr("si.resize")) +
+      '" hidden></div>' +
       '<div class="chat-stack" data-role="chat-stack">' +
       '<main class="chat" data-role="chat">' +
       '<header class="chat-log-head" data-role="chat-log-head">' +
@@ -975,46 +1149,92 @@
       '<p class="chat-log-pin" data-role="chat-log-pin" hidden></p>' +
       "</div>" +
       '<div class="channel-switch-wrap" data-role="channel-switch-wrap">' +
-      '<button type="button" class="channel-switch" data-role="channel-switch" aria-haspopup="listbox" aria-expanded="false" title="List channels" aria-label="List channels">' +
+      '<button type="button" class="channel-switch" data-role="channel-switch" aria-haspopup="listbox" aria-expanded="false" title="' +
+      esc(tr("chat.channels")) +
+      '" aria-label="' +
+      esc(tr("chat.channels")) +
+      '">' +
       '<code class="channel-tag" data-role="channel-tag">' +
       ch +
       "</code>" +
       ICON_CARET +
       "</button>" +
-      '<div class="channel-menu" data-role="channel-menu" role="listbox" aria-label="IRC channels" hidden></div>' +
+      '<div class="channel-menu" data-role="channel-menu" role="listbox" aria-label="' +
+      esc(tr("chat.channelMenu")) +
+      '" hidden></div>' +
       "</div>" +
       '<div class="log-tools" data-role="log-tools">' +
-      '<input type="search" class="log-search" data-role="log-search" placeholder="Search log…" aria-label="Search chat history" autocomplete="off" />' +
-      '<select class="log-attr" data-role="log-attr" aria-label="Filter by attribution"></select>' +
+      '<input type="search" class="log-search" data-role="log-search" placeholder="' +
+      esc(tr("chat.searchLog")) +
+      '" aria-label="' +
+      esc(tr("chat.searchAria")) +
+      '" autocomplete="off" />' +
+      '<select class="log-attr" data-role="log-attr" aria-label="' +
+      esc(tr("chat.filterAttr")) +
+      '"></select>' +
       "</div></header>" +
-      '<div class="history" data-role="history" role="log" tabindex="0" aria-label="Public IRC channel messages">' +
+      '<div class="history" data-role="history" role="log" tabindex="0" aria-label="' +
+      esc(tr("chat.history")) +
+      '">' +
       '<div class="stream" data-role="stream"></div></div></main>' +
       '<footer class="composer" data-role="composer">' +
       '<div class="compose-inner">' +
       '<div class="composebox" data-role="composebox">' +
-      '<p class="compose-privacy" data-role="compose-privacy" role="note">This is a public conversation. Please do not share addresses, phone numbers, payment details or other sensitive information.</p>' +
-      '<input type="text" class="nick-input" data-role="nick-input" maxlength="32" spellcheck="false" autocomplete="username" autocapitalize="off" enterkeyhint="done" aria-label="Display name" placeholder="Your name (optional)" />' +
-      '<p class="compose-guest-hint" data-role="compose-guest-hint">You can post under any name. No account required.</p>' +
-      '<textarea data-role="draft" aria-label="Message to public room" inputmode="text" enterkeyhint="send" autocomplete="off" autocorrect="on" placeholder="What do you need help with?"></textarea>' +
+      '<p class="compose-privacy" data-role="compose-privacy" role="note">' +
+      esc(tr("composer.privacy")) +
+      "</p>" +
+      '<input type="text" class="nick-input" data-role="nick-input" maxlength="32" spellcheck="false" autocomplete="username" autocapitalize="off" enterkeyhint="done" aria-label="' +
+      esc(tr("nick.composerLabel")) +
+      '" placeholder="' +
+      esc(tr("nick.composerPlaceholder")) +
+      '" />' +
+      '<p class="compose-guest-hint" data-role="compose-guest-hint">' +
+      esc(tr("nick.guestHint")) +
+      "</p>" +
+      '<textarea data-role="draft" aria-label="' +
+      esc(tr("composer.draftAria")) +
+      '" inputmode="text" enterkeyhint="send" autocomplete="off" autocorrect="on" placeholder="' +
+      esc(tr("composer.placeholder.generic")) +
+      '"></textarea>' +
       '<div class="pending-media" data-role="pending-media" hidden></div>' +
       '<div class="tools">' +
       '<input type="file" data-role="file-input" hidden accept="image/*,video/*,audio/*,.pdf,text/*,.txt,.md,.json,.csv,.xml,.yaml,.yml" />' +
-      '<button type="button" class="tool" data-role="attach" title="Attach file" aria-label="Attach file">' +
+      '<button type="button" class="tool" data-role="attach" title="' +
+      esc(tr("composer.attach")) +
+      '" aria-label="' +
+      esc(tr("composer.attach")) +
+      '">' +
       ICON_ATTACH +
       "</button>" +
-      '<button type="button" class="tool" data-role="record-audio" title="Record audio" aria-label="Record audio">' +
+      '<button type="button" class="tool" data-role="record-audio" title="' +
+      esc(tr("composer.recordAudio")) +
+      '" aria-label="' +
+      esc(tr("composer.recordAudio")) +
+      '">' +
       ICON_MIC +
       "</button>" +
-      '<button type="button" class="tool" data-role="record-video" title="Record video" aria-label="Record video">' +
+      '<button type="button" class="tool" data-role="record-video" title="' +
+      esc(tr("composer.recordVideo")) +
+      '" aria-label="' +
+      esc(tr("composer.recordVideo")) +
+      '">' +
       ICON_VIDEO +
       "</button>" +
-      '<button type="button" class="tool recording-stop" data-role="stop-record" hidden title="Stop recording" aria-label="Stop recording">' +
+      '<button type="button" class="tool recording-stop" data-role="stop-record" hidden title="' +
+      esc(tr("composer.stopRecord")) +
+      '" aria-label="' +
+      esc(tr("composer.stopRecord")) +
+      '">' +
       ICON_STOP +
       "</button>" +
       '<span class="upload-status" data-role="upload-status" hidden></span>' +
-      '<button type="button" class="send" data-role="send" title="Send">' +
+      '<button type="button" class="send" data-role="send" title="' +
+      esc(tr("composer.send")) +
+      '">' +
       ICON_SEND +
-      "<span>Send</span></button>" +
+      "<span>" +
+      esc(tr("composer.send")) +
+      "</span></button>" +
       "</div></div>" +
       "</div></footer></div></div>" +
       '<div class="overlay" data-role="overlay" hidden><div class="modal" data-role="modal"></div></div>'
@@ -1061,7 +1281,7 @@
           try {
             vid.play();
           } catch (e2) {}
-          btn.textContent = "Sound on";
+          btn.textContent = tr("room.soundOn");
           btn.disabled = true;
         };
       })(unmutes[j]);
@@ -1155,10 +1375,10 @@
     var mark = art.querySelector(".pending-mark");
     if (mark) {
       mark.className = "pending-mark failed-mark";
-      mark.title = reason || "Not delivered";
-      mark.setAttribute("aria-label", reason || "Not delivered");
+      mark.title = reason || tr("room.notDelivered");
+      mark.setAttribute("aria-label", reason || tr("room.notDelivered"));
       mark.innerHTML =
-        '<span class="failed-label">' + esc(reason || "Not delivered") + "</span>";
+        '<span class="failed-label">' + esc(reason || tr("room.notDelivered")) + "</span>";
     }
   }
 
@@ -1174,7 +1394,7 @@
         : Math.max(1, Math.round(latencyMs)) + "ms";
     var cue = document.createElement("span");
     cue.className = "msg-delivered-cue";
-    cue.textContent = "Delivered in " + sec;
+    cue.textContent = tr("room.deliveredIn", { sec: sec });
     meta.appendChild(cue);
     var reduce =
       typeof matchMedia === "function" &&
@@ -1220,14 +1440,14 @@
       av.textContent = nickInitials(nick);
     }
     var nickEl = art.querySelector(".meta .nick");
-    if (nickEl) nickEl.textContent = nick || "anon";
+    if (nickEl) nickEl.textContent = nick || tr("room.anon");
     var tag = art.querySelector(".meta .tag");
     if (bot && !tag) {
       var meta = art.querySelector(".meta");
       if (meta) {
         var t = document.createElement("span");
         t.className = "tag";
-        t.textContent = "ROOM AI";
+        t.textContent = tr("room.aiTag");
         var timeEl0 = meta.querySelector(".time");
         if (timeEl0) meta.insertBefore(t, timeEl0);
         else meta.appendChild(t);
@@ -1280,7 +1500,7 @@
         btn.type = "button";
         btn.className = "expand-msg";
         btn.setAttribute("data-role", "expand-msg");
-        btn.textContent = "Expand full reply";
+        btn.textContent = tr("room.expandReply");
         var fullText = "";
         var lines = art.querySelectorAll(".msg-line");
         for (var li = 0; li < lines.length; li++) {
@@ -1388,8 +1608,8 @@
       if (meta && !meta.querySelector(".pending-mark")) {
         var mark = document.createElement("span");
         mark.className = "pending-mark";
-        mark.title = "Sending";
-        mark.setAttribute("aria-label", "Sending");
+        mark.title = tr("room.sending");
+        mark.setAttribute("aria-label", tr("room.sending"));
         mark.innerHTML =
           '<span class="pending-dot" aria-hidden="true"></span>';
         var timeEl = meta.querySelector(".time");
@@ -1446,11 +1666,11 @@
       '<div class="meta"><span class="nick">' +
       esc(msg.nick || "anon") +
       "</span>" +
-      (bot ? '<span class="tag">ROOM AI</span>' : "") +
+      (bot ? '<span class="tag">' + esc(tr("room.aiTag")) + '</span>' : "") +
       (pending
-        ? '<span class="pending-mark" title="Sending" aria-label="Sending"><span class="pending-dot" aria-hidden="true"></span></span>'
+        ? '<span class="pending-mark" title="' + esc(tr("room.sending")) + '" aria-label="' + esc(tr("room.sending")) + '"><span class="pending-dot" aria-hidden="true"></span></span>'
         : failed
-          ? '<span class="pending-mark failed-mark" title="Not delivered" aria-label="Not delivered"><span class="failed-label">Not delivered</span></span>'
+          ? '<span class="pending-mark failed-mark" title="' + esc(tr("room.notDelivered")) + '" aria-label="' + esc(tr("room.notDelivered")) + '"><span class="failed-label">' + esc(tr("room.notDelivered")) + '</span></span>'
           : "") +
       '<time class="time">' +
       esc(msg.time || "") +
@@ -1467,7 +1687,7 @@
       copyInner +
       "</div></div>" +
       (shouldClamp(stripMediaMarkers(raw), bot)
-        ? '<button type="button" class="expand-msg" data-role="expand-msg">Expand full reply</button>'
+        ? '<button type="button" class="expand-msg" data-role="expand-msg">' + esc(tr("room.expandReply")) + '</button>'
         : "") +
       "</div>";
     stream.appendChild(art);
@@ -1494,7 +1714,7 @@
       '<div class="aicap">Full reply</div>' +
       '<div class="aititle"><h2>' +
       esc(nick) +
-      '</h2><button type="button" class="close" data-role="full-close" aria-label="Close">×</button></div>' +
+      '</h2><button type="button" class="close" data-role="full-close" ' + 'aria-label="' + esc(tr("room.close")) + '">×</button></div>' +
       '<div class="full-si-body">' +
       safe +
       "</div></div>";
@@ -1548,6 +1768,16 @@
     if (!opts.channel) opts.channel = "#web";
     opts.mirrors = normalizeMirrors(opts.mirrors, opts.apiBase, opts.channel);
     if (!opts.wsUrl || !isWsUrl(opts.wsUrl)) opts.wsUrl = opts.mirrors[0];
+
+    /* Language packs: activate before shell so t() resolves correctly. */
+    var i18n = i18nApi();
+    if (i18n && typeof i18n.activate === "function") {
+      i18n.activate(opts.lang || opts.locale || "", opts.dir || "");
+      if (typeof i18n.applyTo === "function") i18n.applyTo(el);
+      if (mode === "page" && typeof i18n.applyDocument === "function") {
+        i18n.applyDocument();
+      }
+    }
 
     el.innerHTML = shellHtml(opts);
 
@@ -1604,15 +1834,15 @@
       pin: null,
       /* Flashback: live "N movies now showing" from index.json (not IRC pin names). */
       catalogSubtitle: "",
-      /* Extension owns chat: SI stays; in-page WS skipped. */
+      /* Legacy flag; auto-handoff removed — presence never hides in-page chat. */
       extHandoff: false,
       /* First-visit default: shown. Restored from CHAT_OPEN_KEY when the page
        * (not the extension side panel) hosts the room. */
       chatHidden: mode !== "sidepanel" && readChatOpenPref() === false,
       /* Chat lifecycle: true only while the WebSocket / catalog are running. */
       chatActive: false,
-      /* Page mode waits for the extension probe before touching the network. */
-      extResolved: mode === "sidepanel",
+      /* Ready immediately — no longer wait on extension ping before connecting. */
+      extResolved: true,
       reconnectTimer: null,
       nickDirty: false,
       maximized: false,
@@ -1730,7 +1960,7 @@
     async function persistNickToServer(raw) {
       var nick = sanitizeNickLocal(raw);
       if (!nick) {
-        setIdentityStatus("Enter a nick first.", true);
+        setIdentityStatus(tr("nick.enterFirst"), true);
         return null;
       }
       writeStoredNick(nick);
@@ -1744,11 +1974,11 @@
       try {
         var out = await apiChat({ action: "name", name: nick });
         if (out.res.status === 409 || out.data.error === "nick_taken") {
-          setIdentityStatus("That nick is locked by someone else.", true);
+          setIdentityStatus(tr("nick.lockedByOther"), true);
           return null;
         }
         if (!out.res.ok) {
-          setIdentityStatus(out.data.error || "Could not save nick.", true);
+          setIdentityStatus(out.data.error || tr("nick.saveFailed"), true);
           return null;
         }
         var filed =
@@ -1766,12 +1996,12 @@
         );
         refreshIdentityUi(locked);
         setIdentityStatus(
-          filed !== nick ? "Nick filed as " + filed + " (suffix)." : "Nick saved.",
+          filed !== nick ? tr("nick.filedSuffix", { nick: filed }) : tr("nick.saved"),
           false
         );
         return filed;
       } catch (e) {
-        setIdentityStatus("Could not reach server to save nick.", true);
+        setIdentityStatus(tr("nick.unreachable"), true);
         return nick;
       }
     }
@@ -1881,13 +2111,13 @@
     var extOpenBtn = $(el, '[data-role="ext-open"]');
     /* Menu button lives in the SI rail header (not floating). */
     var FLASHBACK_PLACEHOLDER =
-      "Where can I find a movie… · What do you recommend to watch… · I'd like to request a fan edit of a movie… · I'd like to submit a fan edit I made… · Please change the SI panel to show…";
-    var GENERIC_PLACEHOLDER = "What do you need help with?";
+      tr("composer.placeholder.flashback");
+    var GENERIC_PLACEHOLDER = tr("composer.placeholder.generic");
     /* Explicit opts.placeholder* only applies to the channel the room mounted on;
      * switching channels (e.g. #flashback → #web) must show that channel's prompt. */
     var MOUNT_CHANNEL = normalizeChannelName(opts && opts.channel);
     var PLACEHOLDER_EXPANDED = GENERIC_PLACEHOLDER;
-    var PLACEHOLDER_COLLAPSED = "What do you need help with?";
+    var PLACEHOLDER_COLLAPSED = tr("composer.placeholder.generic");
     function applyChannelPlaceholders() {
       var ch = normalizeChannelName(opts && opts.channel);
       var onMount = ch === MOUNT_CHANNEL;
@@ -1899,10 +2129,10 @@
       PLACEHOLDER_COLLAPSED =
         explicitCollapsed ||
         (isFlashback
-          ? "Ask for a film…"
+          ? tr("composer.placeholder.flashbackShort")
           : explicit
             ? String(opts.placeholder).replace(/…$/, "…")
-            : "What do you need help with?");
+            : tr("composer.placeholder.generic"));
       if (draft) {
         var startExpanded =
           !composerEl || composerEl.classList.contains("composer-expanded");
@@ -2641,9 +2871,9 @@
     var LAYOUT_KEY = "clevertree.room.layoutMode";
     var ORIENT_KEY = "clevertree.room.orient";
     var LAYOUT_LABELS = {
-      chat: "Chat log",
-      si: "AI findings",
-      split: "Split",
+      chat: tr("layout.chat"),
+      si: tr("layout.si"),
+      split: tr("layout.split"),
     };
 
     function normalizeLayoutMode(mode) {
@@ -2703,7 +2933,7 @@
           id = localStorage.getItem("clevertree.extension.id") || "";
         } catch (e2) {}
         extIdDiag.hidden = !id;
-        extIdDiag.textContent = id ? "Extension handoff id: " + id : "";
+        extIdDiag.textContent = id ? tr("menu.extensionId", { id: id }) : "";
       }
     }
 
@@ -3189,7 +3419,7 @@
       var current = normalizeChannelName(opts.channel);
       var html =
         '<div class="channel-menu-search-wrap">' +
-        '<input type="search" class="channel-menu-search" data-role="channel-search" placeholder="Search channels…" aria-label="Search channels" value="' +
+        '<input type="search" class="channel-menu-search" data-role="channel-search" placeholder="' + esc(tr("chat.searchChannels")) + '" aria-label="' + esc(tr("chat.searchChannelsAria")) + '" value="' +
         esc(channelMenuFilter) +
         '" />' +
         "</div>";
@@ -3484,7 +3714,7 @@
       clearSiPanel();
       siInitForChannel();
       renderStream();
-      setConnUi(state.chatActive ? "Switching…" : chatIdleLabel(), state.chatActive ? ch : "");
+      setConnUi(state.chatActive ? tr("room.switching") : chatIdleLabel(), state.chatActive ? ch : "");
       setComposerExpanded(true);
       if (typeof opts.onChannelChange === "function") {
         try {
@@ -3492,7 +3722,7 @@
         } catch (e2) {}
       }
       restartChat();
-      if (force && draft && !state.extHandoff) {
+      if (force && draft) {
         try {
           draft.focus();
         } catch (e3) {}
@@ -3518,29 +3748,22 @@
     }
 
     /* ---- Chat lifecycle (single place for all chat network activity) ----
-     * Chat is "wanted" only when: not destroyed, the extension probe has
-     * resolved, the extension is not handling chat, and the user has not
-     * hidden chat. startChat() opens the WebSocket + loads the channel
-     * catalog; stopChat() closes the socket and cancels reconnect timers.
-     * While stopped the room makes no chat requests at all. */
+     * Chat is "wanted" when not destroyed and the user has not hidden it.
+     * Extension presence never gates the in-page socket. startChat() opens
+     * the WebSocket + loads the channel catalog; stopChat() closes the
+     * socket and cancels reconnect timers. While stopped the room makes no
+     * chat requests at all. */
     function chatWanted() {
-      return (
-        !state.destroyed &&
-        !state.extHandoff &&
-        !state.chatHidden &&
-        !!state.extResolved
-      );
+      return !state.destroyed && !state.chatHidden && !!state.extResolved;
     }
 
-    /** User hid chat (no extension): chat-backed calls must stay quiet. */
+    /** User hid chat: chat-backed calls must stay quiet. */
     function chatOffByUser() {
-      return (
-        mode !== "sidepanel" && !state.extHandoff && !!state.chatHidden
-      );
+      return mode !== "sidepanel" && !!state.chatHidden;
     }
 
     function chatIdleLabel() {
-      return state.extHandoff ? "Extension chat" : "Chat hidden";
+      return tr("room.chatHidden");
     }
 
     function startChat() {
@@ -3559,7 +3782,7 @@
     function stopChat() {
       state.chatActive = false;
       disconnectWs();
-      setConnUi(chatIdleLabel(), state.extHandoff ? "handoff" : "");
+      setConnUi(chatIdleLabel(), "");
     }
 
     /** Reconcile the socket with chatWanted(); safe to call any time. */
@@ -3575,22 +3798,13 @@
       else syncChatLifecycle();
     }
 
-    /* Rail button is always visible, left of Share:
-     *   extension present → "Open Chat" (hand off to the extension panel)
-     *   no extension      → "Hide chat" / "Show chat" (animated collapse). */
+    /* Rail button is always Hide chat / Show chat (never Open Chat). */
     function syncExtOpenBtn() {
       if (!extOpenBtn) return;
       extOpenBtn.hidden = false;
-      if (state.extHandoff) {
-        extOpenBtn.textContent = "Open Chat";
-        extOpenBtn.setAttribute("aria-label", "Open chat in Clevertree extension");
-        extOpenBtn.removeAttribute("aria-expanded");
-        extOpenBtn.setAttribute("data-mode", "open");
-        return;
-      }
       var hidden = !!state.chatHidden;
-      extOpenBtn.textContent = hidden ? "Show chat" : "Hide chat";
-      extOpenBtn.setAttribute("aria-label", hidden ? "Show chat" : "Hide chat");
+      extOpenBtn.textContent = hidden ? tr("rail.showChat") : tr("rail.hideChat");
+      extOpenBtn.setAttribute("aria-label", hidden ? tr("rail.showChat") : tr("rail.hideChat"));
       extOpenBtn.setAttribute("aria-expanded", hidden ? "false" : "true");
       extOpenBtn.setAttribute("data-mode", hidden ? "show" : "hide");
     }
@@ -3771,32 +3985,16 @@
     }
 
     function onExtOpenBtnClick() {
-      if (state.extHandoff) {
-        openExtensionChat();
-        return;
-      }
       setChatHidden(!state.chatHidden);
-      /* Persist only for the page (extension absent); never for side panel. */
+      /* Persist for page/embed hosts; never for the extension side panel. */
       if (mode !== "sidepanel") writeChatOpenPref(!state.chatHidden);
     }
 
-    function setExtHandoff(on) {
-      var next = !!on;
-      var was = !!state.extHandoff;
+    /** No-op stub kept so older callers / tests do not break if referenced. */
+    function setExtHandoff(_on) {
       state.extResolved = true;
-      if (was === next) {
-        syncChatLifecycle();
-        syncExtOpenBtn();
-        return;
-      }
-      state.extHandoff = next;
-      if (next) {
-        el.setAttribute("data-ext", "handoff");
-        setSiExpanded(true);
-        setComposerExpanded(false);
-      } else {
-        el.removeAttribute("data-ext");
-      }
+      state.extHandoff = false;
+      el.removeAttribute("data-ext");
       syncChatLifecycle();
       syncExtOpenBtn();
     }
@@ -3883,11 +4081,17 @@
       );
     }
 
-    function probeExtHandoff() {
+    /** Presence check only reveals the Advanced "Open extension" action. */
+    function syncExtOpenMenu(present) {
+      var section = $(el, '[data-role="ext-open-section"]');
+      if (section) section.hidden = !present;
+    }
+
+    function probeExtPresence() {
       if (mode === "sidepanel" || state.destroyed) return;
       function apply(present) {
         if (state.destroyed) return;
-        setExtHandoff(!!present);
+        syncExtOpenMenu(!!present);
       }
       var launcher = window.ClevertreeChatLauncher;
       if (launcher && typeof launcher.isExtensionPresent === "function") {
@@ -3910,16 +4114,23 @@
           onExtOpenBtnClick();
         };
       }
+      var extOpenMenuBtn = $(el, '[data-role="ext-open-menu"]');
+      if (extOpenMenuBtn) {
+        extOpenMenuBtn.onclick = function (ev) {
+          if (ev && ev.stopPropagation) ev.stopPropagation();
+          openExtensionChat();
+        };
+      }
       el.setAttribute("data-chat", state.chatHidden ? "hidden" : "shown");
       syncExtOpenBtn();
       if (mode === "sidepanel") return;
       function onExtMsg(ev) {
         var d = ev && ev.data;
         if (!d || d.source !== "clevertree-chat-extension") return;
-        if (d.type === "clevertree.extension.ready") probeExtHandoff();
+        if (d.type === "clevertree.extension.ready") probeExtPresence();
       }
       function onVis() {
-        if (document.visibilityState === "visible") probeExtHandoff();
+        if (document.visibilityState === "visible") probeExtPresence();
       }
       window.addEventListener("message", onExtMsg);
       document.addEventListener("visibilitychange", onVis);
@@ -4478,7 +4689,7 @@
       siRewriteShareUrl("browse");
     }
 
-    /** Short share URL: /chat?c={channel}&si={id} when on chat host; else ?si= on product hosts. */
+    /** Short share URL: /?c={channel}&si={id} on chat host; else ?si= on product hosts. */
     function siShareUrlFor(detailId) {
       var ch = siChannelKey();
       var id = String(detailId || "")
@@ -4494,7 +4705,8 @@
           host === "127.0.0.1" ||
           host === "localhost";
         if (onCt) {
-          var path = u.pathname.indexOf("/chat") === 0 ? "/chat" : u.pathname;
+          /* Chat-first home is `/`; legacy /chat still normalizes to `/`. */
+          var path = "/";
           var q = new URLSearchParams();
           q.set("c", ch);
           if (id) q.set("si", id);
@@ -4894,7 +5106,7 @@
       /* No si-detail-head: README already renders title + hero. */
       var body = document.createElement("div");
       body.className = "si-detail-body";
-      body.textContent = d.readme ? "Loading…" : "";
+      body.textContent = d.readme ? tr("room.loading") : "";
       tab.pane.appendChild(body);
       siActivate(id);
       syncSiCloseTabsBtn();
@@ -4922,7 +5134,7 @@
         })
         .catch(function () {
           if (token !== si.token || !tab.pane.parentNode) return;
-          body.textContent = "Couldn't load details.";
+          body.textContent = tr("room.loadFailed");
         });
     }
 
@@ -6389,16 +6601,16 @@
       if (!isWsUrl(url) && isWsUrl(opts.wsUrl)) url = opts.wsUrl;
       url = withVisitorParam(url, visitor);
       if (!isWsUrl(url)) {
-        setConnUi("Offline (demo)", "no mirror");
+        setConnUi(tr("room.offlineDemo"), tr("room.noMirror"));
         return;
       }
-      setConnUi("Connecting…", "mirror " + (state.mirrorIndex + 1));
+      setConnUi(tr("room.connecting"), tr("room.mirrorN", { n: state.mirrorIndex + 1 }));
       try {
         var ws = new WebSocket(url);
         state.ws = ws;
         ws.onopen = function () {
           state.connected = true;
-          setConnUi("IRC connected", "Mirror current");
+          setConnUi(tr("room.connected"), tr("room.mirrorCurrent"));
           sendIrcJoinFilters();
           if (typeof opts.onOpen === "function") opts.onOpen(ws);
         };
@@ -6406,21 +6618,17 @@
           if (state.ws !== ws) return;
           state.ws = null;
           state.connected = false;
-          if (state.extHandoff) {
-            setConnUi("Extension chat", "handoff");
-            return;
-          }
           if (!chatWanted() || !state.chatActive) {
             setConnUi(chatIdleLabel(), "");
             return;
           }
-          setConnUi("Reconnecting…", "");
+          setConnUi(tr("room.reconnecting"), "");
           state.mirrorIndex += 1;
           if (state.mirrors.length || opts.wsUrl) {
             if (state.reconnectTimer) clearTimeout(state.reconnectTimer);
             state.reconnectTimer = setTimeout(connect, 800);
           } else {
-            setConnUi("Offline", "no mirror");
+            setConnUi(tr("room.offline"), tr("room.noMirror"));
           }
         };
         ws.onmessage = function (ev) {
@@ -6550,7 +6758,7 @@
           }
         };
       } catch (e) {
-        setConnUi("Offline", "ws error");
+        setConnUi(tr("room.offline"), tr("room.wsError"));
       }
     }
 
@@ -6577,12 +6785,13 @@
         renderAiFindings({ tracked_problems: demo, exists: false });
       }
     });
+    wireExtPresence();
     if (mode === "sidepanel") {
       syncChatLifecycle();
     } else {
-      wireExtPresence();
       if (state.chatHidden) setConnUi(chatIdleLabel(), "");
-      probeExtHandoff();
+      else syncChatLifecycle();
+      probeExtPresence();
     }
     wireFullscreen();
 
@@ -6756,7 +6965,7 @@
           name: currentNick(),
         });
         if (!reg.res.ok) {
-          setIdentityStatus(reg.data.error || "Could not register passkey.", true);
+          setIdentityStatus(reg.data.error || tr("menu.passkeyRegisterFailed"), true);
           return;
         }
         refreshIdentityUi(true);
@@ -6838,7 +7047,7 @@
             passphrase: pass,
           });
           if (!out.res.ok) {
-            setIdentityStatus(out.data.error || "Could not set passphrase.", true);
+            setIdentityStatus(out.data.error || tr("menu.passphraseFailed"), true);
             return;
           }
           if (nickPassphraseInput) nickPassphraseInput.value = "";
