@@ -63,3 +63,8 @@ apps/android-testmode/ticket-detail-smoke.png
 **/.kotlin/
 **/.cxx/
 **/.externalNativeBuild/
+
+# Playwright
+test-results/
+playwright-report/
+blob-report/
