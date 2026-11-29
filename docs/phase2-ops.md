@@ -4,18 +4,39 @@ Engineering shipped: knowledge/problems/regions pages, Playwright smoke matrix, 
 
 ## Google Search Console
 
-1. Open [Google Search Console](https://search.google.com/search-console).
-2. Add property **URL prefix**: `https://myproblem.app` (or Domain property if you prefer DNS).
-3. Verify via the method Google offers (HTML tag, DNS TXT, or already-verified Vercel/domain).
-4. **Sitemaps** → submit: `https://myproblem.app/sitemap.xml`
-5. Confirm Coverage / Pages after Google fetches; fix any unexpected `noindex` on landings.
+**Done (2026-11-29):** Domain property `myproblem.app` is live; sitemap `https://myproblem.app/sitemap.xml` submitted successfully (12 pages discovered at last GSC read).
+
+Optional follow-up: watch Coverage / Pages for unexpected `noindex` on landings.
 
 ## Bing Webmaster Tools
 
-1. Open [Bing Webmaster Tools](https://www.bing.com/webmasters).
-2. Add `https://myproblem.app`.
-3. Import from Google Search Console if available, or verify separately.
-4. Submit sitemap: `https://myproblem.app/sitemap.xml`
+**Done (2026-11-29):** All properties already in the Bing account accepted sitemap submit and reached **Success** (0 errors / 0 warnings):
+
+| Site | URLs discovered |
+|---|---|
+| myproblem.app | 25 |
+| paradigmthreat.net | 772 |
+| stephanieskinnerfamilydental.com | 12 |
+| forgottenfuturebook.com | 9 |
+| clevertree.net | 6 |
+| clevertree.chat | 4 |
+| gordonstonartfair.com | 4 |
+| songwalker.net | 4 |
+| thirdstory.site | 4 |
+| snesology.org | 2 |
+| relaygateway.net | 1 |
+
+No HTML meta verification was required for these properties (Bing already treated them as owned/imported).
+
+### IndexNow (2026-11-29)
+
+- `myproblem.app`: key live + sitemap URLs submitted (`npm run indexnow` → HTTP 202).
+- `clevertree.chat`: key live + sitemap URLs submitted (`node scripts/submit-indexnow.mjs`).
+- `stephanieskinnerfamilydental.com` / `www`: key deployed under `public/` + submit script added.
+
+### Bing Site Scan (2026-11-29)
+
+Sitemap-scoped Site Scans queued for all 11 Bing properties (email updates to the Bing account owner). Results appear under **Site Scan** as they finish; revisit to fix any concrete errors/warnings Bing reports.
 
 ## Chrome Web Store (Clevertree Chat)
 
@@ -45,4 +66,4 @@ Widths covered: 375, 768, 1280.
 
 ## Still deferred
 
-Hebrew/RTL, private chat launch, business verification, actual CWS/GSC clicks above.
+Hebrew/RTL, private chat launch, business verification, Chrome Web Store dashboard submit.
