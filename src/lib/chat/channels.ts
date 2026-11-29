@@ -6,6 +6,8 @@ export type ChatChannel = {
   title: string;
   path: string;
   collectionId?: string;
+  /** Room UI language when the visitor has not picked one (e.g. "he"). */
+  defaultLang?: string;
 };
 
 export const DEFAULT_CHANNEL_SLUG = "mp-general";
@@ -23,6 +25,14 @@ export const DEMO_CHANNELS: Record<string, ChatChannel> = {
     title: "Savannah Cat Rescue",
     path: "/c/ga-savannah-cat-rescue",
     collectionId: "savannah-cat-rescue",
+  },
+  /** Israel MyProblem channel — myproblem-tickets-israel; Hebrew page /il. */
+  "il-general": {
+    slug: "il-general",
+    ircChannel: "#il-general",
+    title: "MyProblem ישראל",
+    path: "/il",
+    defaultLang: "he",
   },
   /** Collection id alias → same IRC room */
   "savannah-cat-rescue": {
@@ -59,5 +69,6 @@ export function demoChannelList(): ChatChannel[] {
   return [
     DEMO_CHANNELS["mp-general"],
     DEMO_CHANNELS["ga-savannah-cat-rescue"],
+    DEMO_CHANNELS["il-general"],
   ];
 }

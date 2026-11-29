@@ -12,6 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     freq: MetadataRoute.Sitemap[0]["changeFrequency"];
   }[] = [
     { path: "", priority: 1, freq: "weekly" },
+    { path: "/il", priority: 0.95, freq: "weekly" },
     { path: "/how-it-works", priority: 0.9, freq: "monthly" },
     { path: "/knowledge", priority: 0.92, freq: "weekly" },
     ...allKnowledgeSlugs().map((slug) => ({

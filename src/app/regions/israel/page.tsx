@@ -35,8 +35,12 @@ export default function IsraelRegionPage() {
         <p className="section-lead">
           Anyone can use the public help room. During the pilot, local business
           participation and regional knowledge are focused on Israel (and
-          Georgia, USA). Hebrew / RTL product localization is planned—not live
-          in this pass.
+          Georgia, USA). The Hebrew page{" "}
+          <Link href="/il" hrefLang="he">
+            myproblem.app/il
+          </Link>{" "}
+          opens the Israel channel <code>#il-general</code>, which has its own
+          repo and SI panel, separate from Georgia.
         </p>
         <ul>
           <li>Public help stays free and open</li>
@@ -44,7 +48,10 @@ export default function IsraelRegionPage() {
           <li>Businesses may answer when they want—silence is allowed</li>
         </ul>
         <div className="cta-row">
-          <Link className="btn-primary" href="/#room">
+          <Link className="btn-primary" href="/il#room" hrefLang="he">
+            עברית · Ask in Hebrew
+          </Link>
+          <Link className="btn-secondary" href="/#room">
             Ask for help
           </Link>
           <Link className="btn-secondary" href="/businesses">

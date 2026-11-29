@@ -127,9 +127,8 @@ export function PublicRoomMount({ channel, className }: Props) {
         `wss://pub1.relaygateway.net/chat/ws?topic=${encodeURIComponent(topic)}`,
       ];
 
-      const isSavannah =
-        channel.slug === "ga-savannah-cat-rescue" ||
-        channel.ircChannel === "#ga-savannah-cat-rescue";
+      // SI panel paths come from the chat host (channel_info) — the channel
+      // decides which repo and panel back it.
       apiRef.current = window.CleverTreeRoom.mount(root, {
         mode: "embed",
         channel: channel.ircChannel,
@@ -138,10 +137,8 @@ export function PublicRoomMount({ channel, className }: Props) {
         apiBase: CHAT_API_BASE,
         siteOrigin:
           typeof window !== "undefined" ? window.location.origin : undefined,
-        siMarkdownPath: isSavannah
-          ? "hooks/client/si/ga-savannah-cat-rescue/panel.md"
-          : undefined,
-        aiOpen: isSavannah ? true : undefined,
+        defaultLang: channel.defaultLang,
+        aiOpen: true,
         context: {
           collection: channel.collectionId || undefined,
           topic: topic,
@@ -151,7 +148,10 @@ export function PublicRoomMount({ channel, className }: Props) {
         seedMessages: [
           {
             nick: "clevertree",
-            text: `Welcome to ${channel.ircChannel}. Connecting for live history…`,
+            text:
+              channel.defaultLang === "he"
+                ? `ברוכים הבאים ל־${channel.ircChannel}. מתחברים להיסטוריה החיה…`
+                : `Welcome to ${channel.ircChannel}. Connecting for live history…`,
             time: "",
           },
         ],
@@ -183,7 +183,13 @@ export function PublicRoomMount({ channel, className }: Props) {
         apiRef.current = null;
       }
     };
-  }, [channel.ircChannel, channel.title, channel.slug, channel.collectionId]);
+  }, [
+    channel.ircChannel,
+    channel.title,
+    channel.slug,
+    channel.collectionId,
+    channel.defaultLang,
+  ]);
 
   return (
     <div

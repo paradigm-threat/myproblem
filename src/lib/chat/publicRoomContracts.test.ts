@@ -90,6 +90,31 @@ describe("public room intake contracts", () => {
     }
   });
 
+  it("/il is the Hebrew page on #il-general with a Hebrew room default", () => {
+    const page = read("src/app/il/page.tsx");
+    expect(page).toMatch(/resolveChannel\("il-general"\)/);
+    expect(page).toMatch(/"clevertree:default-lang": "he"/);
+    expect(page).toMatch(/dir="rtl"/);
+    expect(page).toMatch(/PublicChatShell/);
+    const mount = read("src/components/chat/PublicRoomMount.tsx");
+    expect(mount).toMatch(/defaultLang: channel\.defaultLang/);
+    expect(mount).not.toMatch(/isSavannah/);
+  });
+
+  it("Israel channel policy points at its own tip repo and SI panel", () => {
+    const policy = JSON.parse(read("public/chat-room/channel-policy.json"));
+    const mp = policy.repos.myproblem;
+    const il = mp.channels["il-general"];
+    const ga = mp.channels["ga-savannah-cat-rescue"];
+    expect(il.irc_channel).toBe("#il-general");
+    expect(mp.tip_repos[il.region].name).toBe("myproblem-tickets-israel");
+    expect(mp.tip_repos[ga.region].name).toBe("myproblem-tickets-georgia");
+    expect(il.si_markdown_path).not.toBe(ga.si_markdown_path);
+    expect(read(`public/${il.si_markdown_path}`)).toMatch(/#il-general/);
+    const tickets = JSON.parse(read(`public/${il.si_tickets_json}`));
+    expect(tickets.channel).toBe("#il-general");
+  });
+
   it("room assets ship tracked-problems demo with lamp solved", () => {
     const catalog = JSON.parse(
       read("public/chat-room/tracked-problems.demo.json"),

@@ -32,13 +32,21 @@ describe("resolveChannel", () => {
     expect(ch.ircChannel).toBe("#mp-general");
   });
 
-  it("demo allowlist is exactly two rooms", () => {
+  it("demo allowlist is exactly three rooms", () => {
     const list = demoChannelList();
-    expect(list).toHaveLength(2);
+    expect(list).toHaveLength(3);
     expect(list.map((c) => c.slug).sort()).toEqual([
       "ga-savannah-cat-rescue",
+      "il-general",
       "mp-general",
     ]);
+  });
+
+  it("resolves the Israel channel with a Hebrew default", () => {
+    const ch = resolveChannel("#il-general");
+    expect(ch.ircChannel).toBe("#il-general");
+    expect(ch.path).toBe("/il");
+    expect(ch.defaultLang).toBe("he");
   });
 
   it("normalizes hash and case", () => {

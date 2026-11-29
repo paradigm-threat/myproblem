@@ -3,7 +3,7 @@ import { resolveChannel } from "@/lib/chat/channels";
 import { CHAT_API_BASE } from "@/lib/contact";
 
 /** Bump when public/chat-room assets change. */
-export const ROOM_ASSET_V = "20261129-room-always";
+export const ROOM_ASSET_V = "20261129-il-channel";
 
 export type ChatLauncherGlobal = {
   mountButton: (
@@ -72,6 +72,7 @@ export function launcherOptsForChannel(
     title: channel.title,
     collectionId: channel.collectionId || channel.slug,
     apiBase: CHAT_API_BASE,
+    defaultLang: channel.defaultLang,
     dock: "fullscreen",
     mirrors: [
       intakeWs,

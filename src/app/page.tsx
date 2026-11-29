@@ -25,7 +25,10 @@ export const metadata: Metadata = {
   title: { absolute: "MyProblem | Free Community Help & AI Problem Solving" },
   description:
     "Get free help with everyday problems. Ask a public community, share advice, and discover AI-organized solutions. No account required.",
-  alternates: { canonical: SITE_URL },
+  alternates: {
+    canonical: SITE_URL,
+    languages: { en: SITE_URL, "he-IL": `${SITE_URL}/il`, "x-default": SITE_URL },
+  },
   openGraph: {
     title: "MyProblem | Free Community Help & AI Problem Solving",
     description:

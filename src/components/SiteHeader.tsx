@@ -28,6 +28,15 @@ const HOME_TABS: NavItem[] = [
   { href: "/#about", label: "About", sectionId: "about" },
 ];
 
+/** Hebrew home (/il) hash tabs. */
+const HE_TABS: NavItem[] = [
+  { href: "/il#room", label: "קבלת עזרה", sectionId: "room" },
+  { href: "/il#explore", label: "דוגמאות", sectionId: "explore" },
+  { href: "/il#networkers", label: "מחברים", sectionId: "networkers" },
+  { href: "/il#businesses", label: "עסקים", sectionId: "businesses" },
+  { href: "/il#about", label: "אודות", sectionId: "about" },
+];
+
 /** Off-home: same labels, dedicated landings where they exist. */
 const OFFHOME_LINKS: NavItem[] = [
   { href: "/#room", label: "Get help" },
@@ -48,29 +57,32 @@ export function SiteHeader(_props: Props = {}) {
   const [activeId, setActiveId] = useState<string>("room");
   const panelId = useId();
   const pathname = usePathname();
-  const onHome = pathname === "/";
-  const links = onHome ? HOME_TABS : OFFHOME_LINKS;
+  const he = pathname === "/il";
+  const onHome = pathname === "/" || he;
+  const homeBase = he ? "/il" : "/";
+  const homeTabs = he ? HE_TABS : HOME_TABS;
+  const links = onHome ? homeTabs : OFFHOME_LINKS;
   const roomOnPage = onHome;
   const spyLockUntil = useRef(0);
 
   const applyActive = useCallback((sectionId: string, updateHash: boolean) => {
     setActiveId(sectionId);
     if (updateHash && window.location.hash !== `#${sectionId}`) {
-      history.replaceState(null, "", `/#${sectionId}`);
+      history.replaceState(null, "", `${homeBase}#${sectionId}`);
     }
-  }, []);
+  }, [homeBase]);
 
   const scrollToSection = useCallback((sectionId: string) => {
     const el = document.getElementById(sectionId);
     if (!el) return;
     spyLockUntil.current = Date.now() + 500;
     setActiveId(sectionId);
-    history.replaceState(null, "", `/#${sectionId}`);
+    history.replaceState(null, "", `${homeBase}#${sectionId}`);
     const scroller = document.scrollingElement || document.documentElement;
     const top =
       el.getBoundingClientRect().top + scroller.scrollTop - SPY_OFFSET_PX + 8;
     scroller.scrollTop = Math.max(0, top);
-  }, []);
+  }, [homeBase]);
 
   useEffect(() => {
     if (!open) return;
@@ -88,7 +100,7 @@ export function SiteHeader(_props: Props = {}) {
 
   useEffect(() => {
     if (!onHome) return;
-    const sectionIds = HOME_TABS.map((t) => t.sectionId!).filter(Boolean);
+    const sectionIds = homeTabs.map((t) => t.sectionId!).filter(Boolean);
 
     const pickActiveFromScroll = () => {
       if (Date.now() < spyLockUntil.current) return;
@@ -144,7 +156,7 @@ export function SiteHeader(_props: Props = {}) {
       window.removeEventListener("scroll", onScroll);
       window.clearInterval(interval);
     };
-  }, [onHome, applyActive]);
+  }, [onHome, homeTabs, applyActive]);
 
   const close = () => setOpen(false);
 
@@ -174,8 +186,8 @@ export function SiteHeader(_props: Props = {}) {
           <div className="nav">
             <Link
               className="brand"
-              href="/#room"
-              aria-label="MyProblem.app home"
+              href={`${homeBase}#room`}
+              aria-label={he ? "דף הבית של MyProblem.app" : "MyProblem.app home"}
               onClick={(e) => {
                 close();
                 if (onHome) {
@@ -195,7 +207,10 @@ export function SiteHeader(_props: Props = {}) {
               <span className="brand-text">MyProblem.app</span>
             </Link>
 
-            <nav className="nav-links nav-links-desktop" aria-label="Primary">
+            <nav
+              className="nav-links nav-links-desktop"
+              aria-label={he ? "ניווט ראשי" : "Primary"}
+            >
               {links.map((item) => (
                 <a
                   key={item.label + item.href}
@@ -214,6 +229,14 @@ export function SiteHeader(_props: Props = {}) {
             </nav>
 
             <div className="nav-actions">
+              <a
+                className="nav-lang"
+                href={he ? "/" : "/il"}
+                hrefLang={he ? "en" : "he"}
+                lang={he ? "en" : "he"}
+              >
+                {he ? "English" : "עברית"}
+              </a>
               {roomOnPage ? null : (
                 <button
                   type="button"
@@ -225,13 +248,21 @@ export function SiteHeader(_props: Props = {}) {
                   Chat
                 </button>
               )}
-              <ThemeToggle />
+              <ThemeToggle locale={he ? "he" : "en"} />
               <button
                 type="button"
                 className="nav-toggle"
                 aria-expanded={open}
                 aria-controls={panelId}
-                aria-label={open ? "Close menu" : "Open menu"}
+                aria-label={
+                  he
+                    ? open
+                      ? "סגירת התפריט"
+                      : "פתיחת התפריט"
+                    : open
+                      ? "Close menu"
+                      : "Open menu"
+                }
                 onClick={() => setOpen((v) => !v)}
               >
                 <span className="nav-toggle-bars" aria-hidden="true" />
@@ -242,7 +273,7 @@ export function SiteHeader(_props: Props = {}) {
           <nav
             id={panelId}
             className="nav-panel"
-            aria-label="Sections"
+            aria-label={he ? "חלקים" : "Sections"}
             hidden={!open}
           >
             <ul className="nav-panel-list">

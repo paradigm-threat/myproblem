@@ -33,6 +33,7 @@ export function HiddenChannelMenu({ current }: Props) {
   }, [open]);
 
   const rooms = demoChannelList();
+  const he = current.defaultLang === "he";
 
   return (
     <div className="channel-menu" ref={panelRef}>
@@ -41,15 +42,17 @@ export function HiddenChannelMenu({ current }: Props) {
         className="channel-menu-trigger"
         aria-expanded={open}
         aria-haspopup="true"
-        aria-label="Rooms (hidden menu)"
-        title="Rooms"
+        aria-label={he ? "חדרים (תפריט נסתר)" : "Rooms (hidden menu)"}
+        title={he ? "חדרים" : "Rooms"}
         onClick={() => setOpen((v) => !v)}
       >
         ···
       </button>
       {open ? (
         <div className="channel-menu-panel" role="menu">
-          <p className="channel-menu-label">Public rooms</p>
+          <p className="channel-menu-label">
+            {he ? "חדרים ציבוריים" : "Public rooms"}
+          </p>
           {rooms.map((ch) => (
             <Link
               key={ch.slug}

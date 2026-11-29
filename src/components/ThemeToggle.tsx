@@ -9,12 +9,13 @@ import {
 
 type Props = {
   className?: string;
+  locale?: "en" | "he";
 };
 
-const OPTIONS: { value: ThemePreference; label: string; icon: "sun" | "moon" | "monitor" }[] = [
-  { value: "light", label: "Light", icon: "sun" },
-  { value: "dark", label: "Dark", icon: "moon" },
-  { value: "system", label: "System", icon: "monitor" },
+const OPTIONS: { value: ThemePreference; label: string; labelHe: string; icon: "sun" | "moon" | "monitor" }[] = [
+  { value: "light", label: "Light", labelHe: "בהיר", icon: "sun" },
+  { value: "dark", label: "Dark", labelHe: "כהה", icon: "moon" },
+  { value: "system", label: "System", labelHe: "לפי המערכת", icon: "monitor" },
 ];
 
 function Icon({ kind }: { kind: "sun" | "moon" | "monitor" }) {
@@ -52,7 +53,8 @@ function Icon({ kind }: { kind: "sun" | "moon" | "monitor" }) {
   );
 }
 
-export function ThemeToggle({ className }: Props) {
+export function ThemeToggle({ className, locale = "en" }: Props) {
+  const he = locale === "he";
   const groupId = useId();
   const [pref, setPref] = useState<ThemePreference>("system");
   const [ready, setReady] = useState(false);
@@ -77,7 +79,7 @@ export function ThemeToggle({ className }: Props) {
     <div
       className={className ? `theme-toggle-group ${className}` : "theme-toggle-group"}
       role="radiogroup"
-      aria-label="Color theme"
+      aria-label={he ? "ערכת צבעים" : "Color theme"}
       data-theme-ready={ready ? "1" : "0"}
     >
       {OPTIONS.map((opt) => {
@@ -88,8 +90,8 @@ export function ThemeToggle({ className }: Props) {
             type="button"
             role="radio"
             aria-checked={selected}
-            aria-label={opt.label}
-            title={opt.label}
+            aria-label={he ? opt.labelHe : opt.label}
+            title={he ? opt.labelHe : opt.label}
             className={selected ? "theme-toggle is-selected" : "theme-toggle"}
             id={`${groupId}-${opt.value}`}
             onClick={() => {

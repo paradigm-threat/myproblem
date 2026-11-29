@@ -231,6 +231,30 @@ main [id="extension"] {
   filter: brightness(1.05);
 }
 
+.nav-lang {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.6rem;
+  border-radius: 999px;
+  color: var(--ink);
+  font: 600 0.9rem/1 var(--font-body, system-ui, sans-serif);
+  text-decoration: none;
+}
+
+.nav-lang:hover,
+.nav-lang:focus-visible {
+  text-decoration: underline;
+}
+
+/* Hebrew landing (/il): Hebrew-capable faces for body and display text. */
+.lang-he {
+  display: contents;
+  --font-display: var(--font-heebo), "Heebo", "Noto Sans Hebrew", Arial, sans-serif;
+  --font-sans: var(--font-heebo), "Heebo", "Noto Sans Hebrew", Arial, sans-serif;
+  font-family: var(--font-sans);
+}
+
 .nav-panel-chat {
   appearance: none;
   border: 0;
