@@ -186,27 +186,15 @@ export default function HomePage() {
               step—without asking them to leave the communities they already
               use.
             </p>
-            <div className="relay-promo-duo">
-              <figure className="section-graphic">
-                <ThemeArt
-                  base="/networkers-guy-in-chair"
-                  ext="jpg"
-                  alt="Networker at a desk coordinating community help"
-                  width={1024}
-                  height={576}
-                />
-              </figure>
-              <figure className="section-graphic relay-promo-portrait">
-                <ThemeArt
-                  base="/networkers-guy-in-chair-portrait"
-                  ext="jpg"
-                  usePortrait={false}
-                  alt="Networker with headset at dual monitors"
-                  width={768}
-                  height={1024}
-                />
-              </figure>
-            </div>
+            <figure className="section-graphic">
+              <ThemeArt
+                base="/networkers-guy-in-chair"
+                ext="jpg"
+                alt="Networker at a desk coordinating community help"
+                width={1024}
+                height={576}
+              />
+            </figure>
             <div className="cta-row">
               <Link className="btn-primary" href="/networkers">
                 Learn about Networkers

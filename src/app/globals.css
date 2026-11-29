@@ -1762,7 +1762,6 @@ section h2 {
   border: 1px solid var(--line);
   border-radius: 16px;
   background: var(--bg-elevated);
-  max-width: 48rem;
 }
 
 .relay-promo h2 {
@@ -1775,35 +1774,11 @@ section h2 {
   margin: 0 0 1rem;
 }
 
-.relay-promo-duo {
-  display: grid;
-  gap: 0.85rem;
-  margin: 0 0 1.25rem;
-}
-
-.relay-promo-duo .section-graphic {
-  margin-bottom: 0;
-}
-
-/* Portrait companion: desktop only — mobile already gets portrait via ThemeArt swap */
-.relay-promo-portrait {
-  display: none;
-}
-
-@media (min-width: 768px) {
-  .relay-promo-duo {
-    grid-template-columns: 1.35fr 0.75fr;
-    align-items: stretch;
-  }
-
-  .relay-promo-portrait {
-    display: block;
-  }
-
-  .relay-promo-portrait .section-graphic-img {
-    height: 100%;
-    object-fit: cover;
-  }
+/* Bleed through the card padding so this art matches other section graphics. */
+.relay-promo .section-graphic {
+  width: calc(100% + 2.5rem);
+  margin-inline: -1.25rem;
+  margin-bottom: 1.25rem;
 }
 
 .outbox-queue {
@@ -2456,25 +2431,38 @@ section h2 {
   border-color: var(--commons, var(--mint));
 }
 
-/* Theme-aware section art (follows data-resolved-theme) */
+/* Theme-aware section art (follows data-resolved-theme).
+   .section-graphic picture { display:block } is more specific than a
+   single class, so the theme rules include that selector. */
 .theme-art {
   position: relative;
 }
+.section-graphic picture.theme-art-light,
+.theme-art-light {
+  display: block;
+}
+.section-graphic picture.theme-art-dark,
 .theme-art-dark {
   display: none;
 }
+html[data-resolved-theme="dark"] .section-graphic picture.theme-art-light,
+html[data-theme="dark"] .section-graphic picture.theme-art-light,
 html[data-resolved-theme="dark"] .theme-art-light,
 html[data-theme="dark"] .theme-art-light {
   display: none;
 }
+html[data-resolved-theme="dark"] .section-graphic picture.theme-art-dark,
+html[data-theme="dark"] .section-graphic picture.theme-art-dark,
 html[data-resolved-theme="dark"] .theme-art-dark,
 html[data-theme="dark"] .theme-art-dark {
   display: block;
 }
 @media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]):not([data-resolved-theme="light"]) .section-graphic picture.theme-art-light,
   html:not([data-theme="light"]):not([data-resolved-theme="light"]) .theme-art-light {
     display: none;
   }
+  html:not([data-theme="light"]):not([data-resolved-theme="light"]) .section-graphic picture.theme-art-dark,
   html:not([data-theme="light"]):not([data-resolved-theme="light"]) .theme-art-dark {
     display: block;
   }

@@ -10,8 +10,8 @@ type Props = {
   /** Portrait filenames use `${base}-portrait` pattern unless overridden. */
   portraitBase?: string;
   /**
-   * When false, skip mobile art-direction to portrait files.
-   * Use for dual layouts that show landscape + portrait side by side.
+   * When false, keep the landscape file at every width.
+   * Default swaps in `{base}-portrait` below 768px via <picture>.
    */
   usePortrait?: boolean;
 };
