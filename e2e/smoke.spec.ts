@@ -44,24 +44,14 @@ test.describe("responsive smoke", () => {
 
     const draft = page.locator('[data-role="draft"]');
     const privacy = page.locator('[data-role="compose-privacy"]');
-    const extStub = page.getByText(/Extension detected/i);
-    // Extension stub may replace the in-page room; both paths are valid.
-    await expect
-      .poll(async () => {
-        if ((await draft.count()) > 0) return "room";
-        if ((await extStub.count()) > 0) return "extension";
-        return "pending";
-      })
-      .not.toBe("pending");
-    if ((await draft.count()) > 0) {
-      await expect(draft.first()).toHaveAttribute(
-        "placeholder",
-        /What do you need help with/,
-      );
-      await expect(privacy.first()).toContainText(/public conversation/i);
-    } else {
-      await expect(extStub.first()).toBeVisible();
-    }
+    // In-page room always mounts; extension presence never replaces it.
+    await expect(draft.first()).toBeVisible({ timeout: 15_000 });
+    await expect(draft.first()).toHaveAttribute(
+      "placeholder",
+      /What do you need help with/,
+    );
+    await expect(privacy.first()).toContainText(/public conversation/i);
+    await expect(page.getByText(/Extension detected/i)).toHaveCount(0);
   });
 
   test("garage ticket shows human approach labels", async ({ page }) => {

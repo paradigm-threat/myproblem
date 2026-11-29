@@ -1,5 +1,5 @@
 /* MyProblem outbox PWA service worker */
-const SHELL_CACHE = "myproblem-shell-v3";
+const SHELL_CACHE = "myproblem-shell-v4";
 const SHELL_URLS = [
   "/",
   "/offline.html",
@@ -9,6 +9,7 @@ const SHELL_URLS = [
   "/icons/android-chrome-192.png",
   "/icons/android-chrome-512.png",
   "/design/ui-kit/icons.svg",
+  "/chat-room/i18n.js",
   "/chat-room/clevertree-room.js",
   "/chat-room/clevertree-room.css",
   "/chat-room/tokens.css",

@@ -2,8 +2,6 @@
 
 import { useCallback, useEffect, useState } from "react";
 import type { ChatChannel } from "@/lib/chat/channels";
-import { openPublicChat } from "@/lib/chat/launcher";
-import { useClevertreeExtensionPresence } from "@/hooks/useClevertreeExtensionPresence";
 import { HiddenChannelMenu } from "./HiddenChannelMenu";
 import { PublicRoomMount } from "./PublicRoomMount";
 import { SubmitProblemOverlay } from "./SubmitProblemOverlay";
@@ -20,18 +18,15 @@ type Props = {
 };
 
 /**
- * When the Clevertree Chat extension is present, skip the in-page room
- * (no second WebSocket) and show a single Open control for the side panel.
+ * In-page public room is always mounted. Extension presence never replaces
+ * or hides it; the room's Advanced menu offers "Open Clevertree extension".
  */
 export function PublicChatShell({
   channel,
   openSubmit = false,
   compact = false,
 }: Props) {
-  const presence = useClevertreeExtensionPresence();
-  const extensionExclusive = presence === "present";
   const [submitOpen, setSubmitOpen] = useState(openSubmit);
-  const [opening, setOpening] = useState(false);
 
   const focusComposer = useCallback(() => {
     const root = document.getElementById("room");
@@ -44,30 +39,8 @@ export function PublicChatShell({
     }, 250);
   }, []);
 
-  const openExtension = useCallback(async () => {
-    setOpening(true);
-    try {
-      await openPublicChat(channel, { extensionOnly: true });
-    } finally {
-      setOpening(false);
-    }
-  }, [channel]);
-
   useEffect(() => {
     if (typeof window === "undefined") return;
-    if (extensionExclusive) {
-      // Extension owns the live room — do not open submit overlay chrome.
-      setSubmitOpen(false);
-      if (window.location.hash === "#room") {
-        document.getElementById("room")?.scrollIntoView({
-          behavior: "smooth",
-          block: "start",
-        });
-      }
-      return;
-    }
-    if (presence === "checking") return;
-
     const params = new URLSearchParams(window.location.search);
     const wantsSubmit =
       params.get("submit") === "1" || params.get("submit") === "true";
@@ -84,47 +57,7 @@ export function PublicChatShell({
     };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
-  }, [extensionExclusive, presence, focusComposer]);
-
-  if (presence === "checking") {
-    return (
-      <div
-        className={
-          compact
-            ? "public-chat-shell is-compact is-checking"
-            : "public-chat-shell is-checking"
-        }
-        aria-busy="true"
-      >
-        <div className="public-room-stub" aria-hidden="true" />
-      </div>
-    );
-  }
-
-  if (extensionExclusive) {
-    return (
-      <div
-        className={
-          compact
-            ? "public-chat-shell is-compact is-extension"
-            : "public-chat-shell is-extension"
-        }
-      >
-        <div className="public-room-stub">
-          <button
-            type="button"
-            className="btn-primary public-room-stub-open"
-            onClick={() => void openExtension()}
-            disabled={opening}
-          >
-            {opening
-              ? "Opening…"
-              : "Extension detected — open Clevertree Chat extension"}
-          </button>
-        </div>
-      </div>
-    );
-  }
+  }, [focusComposer]);
 
   return (
     <div

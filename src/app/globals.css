@@ -2092,36 +2092,6 @@ section h2 {
   box-shadow: var(--shadow-raised);
 }
 
-/* Extension present: no in-page room / WS — Open control only */
-.public-room-stub {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: min(68vh, 640px);
-  min-height: 420px;
-  border-radius: 12px;
-  border: 1px solid var(--line);
-  background:
-    radial-gradient(
-      600px 320px at 50% 40%,
-      color-mix(in srgb, var(--commons, #285c46) 12%, transparent),
-      transparent 70%
-    ),
-    var(--surface-inset);
-  box-shadow: var(--shadow-raised);
-}
-
-.public-chat-shell.is-checking .public-room-stub {
-  opacity: 0.55;
-}
-
-.public-room-stub-open {
-  min-width: min(16rem, 80vw);
-  min-height: 2.75rem;
-}
-
 .public-room-mount .room,
 .public-room-mount .ct-room,
 .public-room-mount .ct-room-host,
@@ -2343,8 +2313,7 @@ section h2 {
     padding: 1rem 0 0.75rem;
   }
 
-  .public-room-mount,
-  .public-room-stub {
+  .public-room-mount {
     height: min(62vh, 560px);
     min-height: 360px;
   }

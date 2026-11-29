@@ -99,6 +99,10 @@ export function PublicRoomMount({ channel, className }: Props) {
           "ct-guest-nicks",
         );
         await loadScript(
+          `/chat-room/i18n.js?v=${ROOM_ASSET_V}`,
+          "ct-room-i18n",
+        );
+        await loadScript(
           `/chat-room/clevertree-room.js?v=${ROOM_ASSET_V}`,
           "ct-room-js",
         );

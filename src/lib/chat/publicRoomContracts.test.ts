@@ -67,17 +67,27 @@ describe("public room intake contracts", () => {
     expect(header).not.toMatch(/href: "\/submit"/);
   });
 
-  it("PublicChatShell skips in-page room when extension is present", () => {
+  it("PublicChatShell always mounts the in-page room (extension never hides it)", () => {
     const shell = read("src/components/chat/PublicChatShell.tsx");
-    expect(shell).toMatch(/useClevertreeExtensionPresence/);
-    expect(shell).toMatch(/extensionOnly:\s*true/);
-    expect(shell).toMatch(
-      /Extension detected — open Clevertree Chat extension/,
-    );
     expect(shell).toMatch(/PublicRoomMount/);
-    const presence = read("src/lib/chat/extensionPresence.ts");
-    expect(presence).toMatch(/action:\s*"ping"/);
-    expect(presence).toMatch(/EXTENSION_PRESENCE_TIMEOUT_MS/);
+    expect(shell).not.toMatch(/useClevertreeExtensionPresence/);
+    expect(shell).not.toMatch(/extensionOnly/);
+    expect(shell).not.toMatch(/Extension detected/);
+    expect(shell).not.toMatch(/is-extension/);
+  });
+
+  it("room loaders load i18n.js before clevertree-room.js", () => {
+    for (const file of [
+      "src/components/chat/PublicRoomMount.tsx",
+      "src/components/ticket/ClevertreeChatMount.tsx",
+      "src/lib/chat/launcher.ts",
+    ]) {
+      const src = read(file);
+      const i18nAt = src.indexOf("/chat-room/i18n.js");
+      const roomAt = src.indexOf("/chat-room/clevertree-room.js");
+      expect(i18nAt, file).toBeGreaterThan(-1);
+      expect(i18nAt, file).toBeLessThan(roomAt);
+    }
   });
 
   it("room assets ship tracked-problems demo with lamp solved", () => {
