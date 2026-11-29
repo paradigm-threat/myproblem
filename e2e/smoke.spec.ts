@@ -44,18 +44,23 @@ test.describe("responsive smoke", () => {
 
     const draft = page.locator('[data-role="draft"]');
     const privacy = page.locator('[data-role="compose-privacy"]');
+    const extStub = page.getByText(/Extension detected/i);
     // Extension stub may replace the in-page room; both paths are valid.
-    const roomMounted = await draft.count();
-    if (roomMounted > 0) {
+    await expect
+      .poll(async () => {
+        if ((await draft.count()) > 0) return "room";
+        if ((await extStub.count()) > 0) return "extension";
+        return "pending";
+      })
+      .not.toBe("pending");
+    if ((await draft.count()) > 0) {
       await expect(draft.first()).toHaveAttribute(
         "placeholder",
         /What do you need help with/,
       );
       await expect(privacy.first()).toContainText(/public conversation/i);
     } else {
-      await expect(
-        page.getByText(/Extension detected|public room|Get help/i).first(),
-      ).toBeVisible();
+      await expect(extStub.first()).toBeVisible();
     }
   });
 
