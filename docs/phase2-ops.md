@@ -30,9 +30,13 @@ No HTML meta verification was required for these properties (Bing already treate
 
 ### IndexNow (2026-11-29)
 
-- `myproblem.app`: key live + sitemap URLs submitted (`npm run indexnow` → HTTP 202).
-- `clevertree.chat`: key live + sitemap URLs submitted (`node scripts/submit-indexnow.mjs`).
-- `stephanieskinnerfamilydental.com` / `www`: key deployed under `public/` + submit script added.
+Committed + pushed; production keys verified live; URLs re-submitted (HTTP 200/202):
+
+- `myproblem.app`: `npm run indexnow` (25 URLs)
+- `clevertree.chat`: `node scripts/submit-indexnow.mjs` (4 URLs)
+- `stephanieskinnerfamilydental.com` / `www`: `INDEXNOW_BASE_URL=https://www.stephanieskinnerfamilydental.com node scripts/submit-indexnow.mjs` (12 URLs)
+
+Bing’s IndexNow portal page may still show the marketing “Get Started” CTA even after API submits succeed; treat API 200/202 + live `/{key}.txt` as the verification signal.
 
 ### Bing Site Scan (2026-11-29)
 
