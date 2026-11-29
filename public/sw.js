@@ -1,5 +1,5 @@
 /* MyProblem outbox PWA service worker */
-const SHELL_CACHE = "myproblem-shell-v8";
+const SHELL_CACHE = "myproblem-shell-v9";
 const SHELL_URLS = [
   "/",
   "/offline.html",
