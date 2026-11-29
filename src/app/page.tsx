@@ -186,6 +186,19 @@ export default function HomePage() {
               step—without asking them to leave the communities they already
               use.
             </p>
+            <p>
+              In <em>Spider-Man: Homecoming</em>, Ned Leeds stays out of sight
+              at his desk and keeps the hero informed until the job is done.
+              Rev. Will Nicholas calls that role “the guy in the chair” in his
+              2020 essay on helping people move online.{" "}
+              <a
+                href="https://oddrev.com/2020/03/20/my-hero-ned-leeds-the-guy-in-the-chair/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Be the guy in the chair!
+              </a>
+            </p>
             <figure className="section-graphic">
               <ThemeArt
                 base="/networkers-guy-in-chair"
