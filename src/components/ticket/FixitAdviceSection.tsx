@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { routeLabel } from "@/lib/tickets/routeLabels";
 import { ClevertreeChatMount } from "./ClevertreeChatMount";
 
 type Props = {
@@ -40,18 +41,19 @@ export function FixitAdviceSection({
       <h2>Talk it through</h2>
       <div className="fixit-card fixit-advice-compact">
         <p>
-          Anonymous chat geared toward finding solutions. Use one
-          solution-route key per path. The SI organizes after batch curation — it
-          does not pick a winner.
+          Anonymous chat geared toward finding solutions. AI organizes after
+          batch curation — it does not pick a winner.
         </p>
         {focusRoute ? (
-          <p className="fixit-route-focus">Focused route: {focusRoute}</p>
+          <p className="fixit-route-focus">
+            Focused approach: {routeLabel(focusRoute)}
+          </p>
         ) : null}
         {!expanded ? (
           <>
             <p className="fixit-lead" style={{ marginBottom: 0 }}>
-              Compact view. Expand for the IRC room + SI panel on this page
-              (same URL).
+              Compact view. Expand for the help room and AI findings on this
+              page.
             </p>
             <button
               type="button"

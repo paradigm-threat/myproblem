@@ -17,22 +17,29 @@ import {
 } from "@/components/chat/ChatLauncherBoot";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
-type NavItem = { href: string; label: string; sectionId: string };
+type NavItem = { href: string; label: string; sectionId?: string };
 
-/** Homepage marketing tabs — hash scroll targets only (no separate marketing pages). */
+/** Homepage hash tabs — consumer labels. */
 const HOME_TABS: NavItem[] = [
-  { href: "/#room", label: "Room", sectionId: "room" },
+  { href: "/#room", label: "Get help", sectionId: "room" },
+  { href: "/#explore", label: "Explore", sectionId: "explore" },
   { href: "/#networkers", label: "Networkers", sectionId: "networkers" },
   { href: "/#businesses", label: "Businesses", sectionId: "businesses" },
-  { href: "/#investors", label: "Funding", sectionId: "investors" },
-  { href: "/#simple-max", label: "Simple Max", sectionId: "simple-max" },
+  { href: "/#about", label: "About", sectionId: "about" },
 ];
 
-/** Sticky header band — section whose top is nearest this line wins. */
+/** Off-home: same labels, dedicated landings where they exist. */
+const OFFHOME_LINKS: NavItem[] = [
+  { href: "/#room", label: "Get help" },
+  { href: "/how-it-works", label: "Explore" },
+  { href: "/networkers", label: "Networkers" },
+  { href: "/businesses", label: "Businesses" },
+  { href: "/about", label: "About" },
+];
+
 const SPY_OFFSET_PX = 96;
 
 type Props = {
-  /** Kept for call-site compatibility; all marketing nav is hash tabs. */
   variant?: "home" | "demo";
 };
 
@@ -42,8 +49,7 @@ export function SiteHeader(_props: Props = {}) {
   const panelId = useId();
   const pathname = usePathname();
   const onHome = pathname === "/";
-  const links = HOME_TABS;
-  /** Homepage already embeds the room — no second Chat overlay control. */
+  const links = onHome ? HOME_TABS : OFFHOME_LINKS;
   const roomOnPage = onHome;
   const spyLockUntil = useRef(0);
 
@@ -80,15 +86,12 @@ export function SiteHeader(_props: Props = {}) {
     };
   }, [open]);
 
-  /* Initial hash + scroll-spy when on homepage */
   useEffect(() => {
     if (!onHome) return;
-
-    const sectionIds = HOME_TABS.map((t) => t.sectionId);
+    const sectionIds = HOME_TABS.map((t) => t.sectionId!).filter(Boolean);
 
     const pickActiveFromScroll = () => {
       if (Date.now() < spyLockUntil.current) return;
-      // Last section whose top has crossed under the sticky header wins
       let lastCrossed = sectionIds[0];
       for (const id of sectionIds) {
         const el = document.getElementById(id);
@@ -105,7 +108,9 @@ export function SiteHeader(_props: Props = {}) {
       const el = raw ? document.getElementById(raw) : null;
       if (el) {
         spyLockUntil.current = Date.now() + 500;
-        setActiveId(raw);
+        setActiveId(
+          sectionIds.includes(raw) ? raw : sectionIds[0],
+        );
         const scroller = document.scrollingElement || document.documentElement;
         const top =
           el.getBoundingClientRect().top +
@@ -127,7 +132,6 @@ export function SiteHeader(_props: Props = {}) {
       });
     };
 
-    // Capture on document: some hosts don't bubble scroll to window
     document.addEventListener("scroll", onScroll, {
       passive: true,
       capture: true,
@@ -146,14 +150,19 @@ export function SiteHeader(_props: Props = {}) {
 
   const onNavClick = (e: MouseEvent<HTMLAnchorElement>, item: NavItem) => {
     close();
-    if (onHome) {
+    if (onHome && item.sectionId) {
       e.preventDefault();
       scrollToSection(item.sectionId);
     }
   };
 
-  const isActive = (item: NavItem) =>
-    onHome ? activeId === item.sectionId : false;
+  const isActive = (item: NavItem) => {
+    if (onHome && item.sectionId) return activeId === item.sectionId;
+    if (!onHome && item.href !== "/#room") {
+      return pathname === item.href || pathname.startsWith(item.href + "/");
+    }
+    return false;
+  };
 
   return (
     <>
@@ -186,14 +195,15 @@ export function SiteHeader(_props: Props = {}) {
               <span className="brand-text">MyProblem.app</span>
             </Link>
 
-            <nav
-              className="nav-links nav-links-desktop"
-              aria-label="Primary"
-            >
+            <nav className="nav-links nav-links-desktop" aria-label="Primary">
               {links.map((item) => (
                 <a
-                  key={item.sectionId}
-                  href={onHome ? `#${item.sectionId}` : item.href}
+                  key={item.label + item.href}
+                  href={
+                    onHome && item.sectionId
+                      ? `#${item.sectionId}`
+                      : item.href
+                  }
                   className={isActive(item) ? "is-active" : undefined}
                   aria-current={isActive(item) ? "true" : undefined}
                   onClick={(e) => onNavClick(e, item)}
@@ -237,9 +247,13 @@ export function SiteHeader(_props: Props = {}) {
           >
             <ul className="nav-panel-list">
               {links.map((item) => (
-                <li key={item.sectionId}>
+                <li key={item.label + item.href}>
                   <a
-                    href={onHome ? `#${item.sectionId}` : item.href}
+                    href={
+                      onHome && item.sectionId
+                        ? `#${item.sectionId}`
+                        : item.href
+                    }
                     className={isActive(item) ? "is-active" : undefined}
                     aria-current={isActive(item) ? "true" : undefined}
                     onClick={(e) => onNavClick(e, item)}

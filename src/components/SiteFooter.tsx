@@ -5,7 +5,6 @@ import {
   CONTACT_EMAIL,
   RELAY_URL,
   SITE_URL,
-  SI_FOOTER_GLOSS,
 } from "@/lib/contact";
 
 export function SiteFooter() {
@@ -24,22 +23,27 @@ export function SiteFooter() {
       <nav className="footer-nav" aria-label="Footer">
         <div className="footer-col">
           <p className="footer-col-label">Use</p>
-          <Link href="/#room">Public room</Link>
-          <Link href="/#businesses">Businesses</Link>
-          <span className="footer-muted">Private tickets (planned)</span>
+          <Link href="/#room">Get help</Link>
+          <Link href="/how-it-works">How it works</Link>
+          <Link href="/knowledge">Knowledge</Link>
+          <Link href="/problems">Problems</Link>
+          <Link href="/businesses">Businesses</Link>
+          <span className="footer-muted">Private help (planned)</span>
         </div>
         <div className="footer-col">
           <p className="footer-col-label">Connect</p>
-          <Link href="/#networkers">Networkers</Link>
-          <Link href="/extension">Clevertree Chat extension</Link>
-          <Link href="/#investors">Funding</Link>
+          <Link href="/networkers">Networkers</Link>
+          <Link href="/extension">Extension (preview)</Link>
+          <Link href="/regions/georgia">Georgia</Link>
+          <Link href="/regions/israel">Israel</Link>
+          <Link href="/funding">Funding</Link>
           <a href="https://clevertree.chat" rel="noopener noreferrer">
             Clevertree Chat
           </a>
         </div>
         <div className="footer-col">
           <p className="footer-col-label">Accountability</p>
-          <Link href="/#simple-max">Simple Max</Link>
+          <Link href="/about">About</Link>
           <Link href="/rules">Posted rules</Link>
           <Link href="/privacy">Privacy</Link>
           <Link href="/disclaimers">Disclaimers</Link>
@@ -65,9 +69,9 @@ export function SiteFooter() {
         <a href={SITE_URL}>{SITE_URL.replace("https://", "")}</a>
       </p>
       <p>
-        <Link href="/#si-different">{SI_FOOTER_GLOSS}</Link> Operated by
-        Clevertree LLC (Georgia). Pilots in Georgia and Israel. Public
-        intelligence should be free.
+        Operated by Clevertree LLC (Georgia). Pilots in Georgia and Israel.
+        Public help should stay free. Developer docs use the term SI (Super
+        Intelligence) for the organizing AI.
       </p>
     </footer>
   );

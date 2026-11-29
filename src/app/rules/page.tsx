@@ -45,7 +45,7 @@ export default function RulesPage() {
             <li>
               <strong>MyProblem / Clevertree default</strong> — Georgia and
               Israel pilots; public rooms; see{" "}
-              <Link href="/#simple-max">how we run</Link> and{" "}
+              <Link href="/about#simple-max">About / Simple Max</Link> and{" "}
               <Link href="/terms">terms</Link>. Full operator rows ship when
               additional nodes join.
             </li>

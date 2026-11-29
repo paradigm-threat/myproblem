@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useState } from "react";
 import type { PublicProblemView } from "@/lib/tickets/slugResolve";
 import { TICKET_TRAINING_NOTICE } from "@/lib/contact";
-import { ApproachesPanel } from "./ApproachesPanel";
+import { routeLabel } from "@/lib/tickets/routeLabels";
 import { FixitAdviceSection } from "./FixitAdviceSection";
 import { FixitChipNav } from "./FixitChipNav";
 import { FixitPhotoGallery } from "./FixitPhotoGallery";
@@ -44,8 +44,8 @@ export function ProblemTicketView({ problem }: { problem: PublicProblemView }) {
         <div className="fixit-hero-inner">
           {problem.hazard ? (
             <div className="fixit-hazard-hero" role="status">
-              Hazard: {problem.hazard}. Soft stop — humans advise; SI organizes
-              solution routes, it does not authorize live panel work.
+              Hazard: {problem.hazard}. Soft stop — humans advise; AI organizes
+              approaches and does not authorize live electrical work.
             </div>
           ) : null}
           <TicketStatusCard problem={problem} />
@@ -79,12 +79,12 @@ export function ProblemTicketView({ problem }: { problem: PublicProblemView }) {
         <section
           className="fixit-section"
           id="routes"
-          aria-label="Suggested solution routes"
+          aria-label="Suggested approaches"
         >
-          <h2>Solution routes</h2>
+          <h2>Possible approaches</h2>
           <p className="fixit-lead">
-            One Clevertree key per path. Cards scroll to Advice and focus that
-            route&apos;s thread.
+            Pick a path to discuss. Advice stays human; AI helps organize after
+            the fact.
           </p>
           <ul className="fixit-routes">
             {routes.map((r) => (
@@ -95,8 +95,8 @@ export function ProblemTicketView({ problem }: { problem: PublicProblemView }) {
                   data-route={r}
                   onClick={() => adviseOnRoute(r)}
                 >
-                  <strong>{r}</strong>
-                  <p>Waiting for posts — use this key when you advise.</p>
+                  <strong>{routeLabel(r)}</strong>
+                  <p>Join the discussion focused on this approach.</p>
                   <div className="advise">Advise / join chat →</div>
                 </button>
               </li>
@@ -108,11 +108,6 @@ export function ProblemTicketView({ problem }: { problem: PublicProblemView }) {
           topic={problem.chatTopic}
           title={problem.title}
           focusRoute={focusRoute}
-        />
-
-        <ApproachesPanel
-          topic={problem.chatTopic}
-          suggestedRoutes={routes}
         />
 
         <section className="fixit-section" id="safety" aria-label="Safety">
@@ -131,12 +126,11 @@ export function ProblemTicketView({ problem }: { problem: PublicProblemView }) {
               </p>
             )}
             <p>
-              SI organizes after batch — does not authorize live work / pick a
-              winner. No boosting / contractor promo.
+              AI organizes after batch — it does not authorize live work or pick
+              a winner. No boosting or contractor promo.
             </p>
             <p className="fixit-notice">
-              {TICKET_TRAINING_NOTICE} Public link is this short slug while the
-              problem is live.{" "}
+              {TICKET_TRAINING_NOTICE}{" "}
               <Link href="/privacy">Privacy</Link>
               {" · "}
               <Link href="/terms">Terms</Link>

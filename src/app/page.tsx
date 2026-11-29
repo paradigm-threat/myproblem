@@ -1,44 +1,39 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { PublicChatShell } from "@/components/chat/PublicChatShell";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { ThemeArt } from "@/components/ThemeArt";
-import { VisionStrip } from "@/components/VisionStrip";
 import { resolveChannel } from "@/lib/chat/channels";
 import {
   BUSINESS_PDF_PATH,
   CONTACT_EMAIL,
-  SI_FULL,
+  OG_IMAGE,
+  SITE_URL,
 } from "@/lib/contact";
 
-const PRINCIPLES = [
-  {
-    title: "Simple Max",
-    body: "Minimal UI by default; advanced tools available but out of the way. Full public-path capability—no premium unlocks, ads, or artificial feature gates.",
-  },
-  {
-    title: "Thorough over instant",
-    body: "Investigations wait for capacity rather than cutting corners for speed.",
-  },
-  {
-    title: "Silence is allowed",
-    body: "Businesses may ignore a public request. No response timer, score, or penalty.",
-  },
-  {
-    title: "No paid ranking",
-    body: "Lessons and businesses are not sold ranking positions.",
-  },
-  {
-    title: "No card for public help",
-    body: "Public chat and AI do not require payment. Private chat is a separate paid lane when it ships.",
-  },
-  {
-    title: "Posted rules only",
-    body: "Regional restrictions must be published. No hidden shadow censorship.",
-  },
+const HOME_CHANNEL = resolveChannel("mp-general");
+
+const EXAMPLES = [
+  "Why does my garage outlet lose power when the lights turn off?",
+  "How do I organize a neighborhood search for a lost pet?",
+  "What should I check before calling a plumber about a slow drain?",
+  "How can I prepare useful info before contacting a repair pro?",
 ] as const;
 
-const HOME_CHANNEL = resolveChannel("mp-general");
+export const metadata: Metadata = {
+  title: { absolute: "MyProblem | Free Community Help & AI Problem Solving" },
+  description:
+    "Get free help with everyday problems. Ask a public community, share advice, and discover AI-organized solutions. No account required.",
+  alternates: { canonical: SITE_URL },
+  openGraph: {
+    title: "MyProblem | Free Community Help & AI Problem Solving",
+    description:
+      "Ask for help, share what you know, and work through everyday problems together.",
+    url: SITE_URL,
+    images: [OG_IMAGE],
+  },
+};
 
 export default function HomePage() {
   return (
@@ -58,207 +53,112 @@ export default function HomePage() {
           <div className="hero-bar">
             <div className="site hero-bar-inner">
               <p className="eyebrow">
-                Public utility · Georgia &amp; Israel pilots ·{" "}
-                <Link href="/dev">Dev</Link>
+                Georgia &amp; Israel pilots · Free public help
               </p>
               <h1 id="hero-heading" className="hero-title">
                 Help belongs to everyone.
               </h1>
               <p className="hero-lead">
-                Public help and intelligence. Free, without an account.
+                Ask for help, share what you know, and work through everyday
+                problems together. People contribute advice while AI organizes
+                the findings and possible solutions.
               </p>
+              <p className="hero-trust">
+                Free public help. No account required. No paid rankings.
+              </p>
+              <div className="cta-row hero-ctas">
+                <a className="btn-primary" href="#room-composer">
+                  Ask for help
+                </a>
+                <a className="btn-secondary" href="#networkers">
+                  Help someone
+                </a>
+              </div>
             </div>
           </div>
-          <div className="site hero-chat-room">
+          <div className="site hero-chat-room" id="room-composer">
             <PublicChatShell channel={HOME_CHANNEL} compact />
           </div>
         </section>
 
-        <VisionStrip />
-
-        <div className="site">
-          <section
-            className="relay-promo"
-            id="networkers"
-            aria-labelledby="networkers-heading"
-          >
-            <p className="eyebrow">Relay · Simple Max · Networkers</p>
-            <h2 id="networkers-heading">Be the guy in the chair.</h2>
+        <div className="site marketing">
+          <section id="explore" aria-labelledby="explore-heading">
+            <h2 id="explore-heading">Examples you can ask about</h2>
             <p className="section-lead">
-              Seen that movie? Remember the guy in the chair—the calm operator
-              keeping everyone connected? Spider-Man made the joke later. If you
-              want to be that person for neighbors nearby (or a cause you already
-              follow), become a <strong>Networker</strong>. Same browsing you
-              already do—organized so it yields meaningful outcomes. (&ldquo;Guy
-              in the chair&rdquo; is unofficial promo shorthand; the product role
-              is Networker.)
+              Everyday problems work best—home, neighborhood, pets, and practical
+              next steps.
             </p>
-            <div className="relay-promo-duo">
-              <figure className="section-graphic">
-                <ThemeArt
-                  base="/networkers-guy-in-chair"
-                  ext="jpg"
-                  alt="Networker at a desk with headset and dual monitors showing community help dashboards and a local map"
-                  width={1024}
-                  height={576}
-                />
-              </figure>
-              <figure className="section-graphic relay-promo-portrait">
-                <ThemeArt
-                  base="/networkers-guy-in-chair-portrait"
-                  ext="jpg"
-                  usePortrait={false}
-                  alt="Close-up of the Networker in the chair—headset on, command-center smile"
-                  width={768}
-                  height={1024}
-                />
-              </figure>
-            </div>
-            <div className="cta-row">
-              <a className="btn-primary" href="/extension">
-                Get Clevertree Chat extension
-              </a>
-              <a className="btn-secondary" href="#room">
-                Just asking for help? Jump to the public room
-              </a>
-            </div>
+            <ul className="example-chips">
+              {EXAMPLES.map((q) => (
+                <li key={q}>
+                  <a className="chip example-chip" href="#room-composer">
+                    {q}
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <p>
+              <Link href="/problems">Public problems</Link>
+              {" · "}
+              <Link href="/knowledge">Knowledge</Link>
+              {" · "}
+              <Link href="/how-it-works">How it works</Link>
+            </p>
+          </section>
 
-            <h3>How Networkers work</h3>
+          <section id="how-it-works" aria-labelledby="how-heading">
+            <h2 id="how-heading">How it works</h2>
             <ol className="steps">
               <li>
-                <strong>Belong</strong>
+                <strong>Ask</strong>
                 <p>
-                  You already visit the communities you want to help. Sign into a
-                  few familiar pages—no new audience to build.
+                  Describe your problem in the public help room. No account
+                  needed.
                 </p>
               </li>
               <li>
-                <strong>Gather</strong>
+                <strong>People advise</strong>
                 <p>
-                  Use the Relay Chrome extension (primary tool for now): the side
-                  panel reads what is already visible in your session and turns
-                  relevant posts into ticket candidates.
+                  Neighbors, helpers, and local businesses share what they know.
                 </p>
               </li>
               <li>
-                <strong>Batch</strong>
+                <strong>AI organizes</strong>
                 <p>
-                  Captures land in a private queue. The server scrubs PII,
-                  sanitizes media, and files topics—not raw feed dumps on a
-                  public channel.
-                </p>
-              </li>
-              <li>
-                <strong>Human replies</strong>
-                <p>
-                  After review, clean status updates can return to the origin
-                  networks. People being helped just reply where they already
-                  scroll.
+                  AI groups related information, summarizes findings, and flags
+                  open questions—without deciding who is right.
                 </p>
               </li>
             </ol>
-
-            <h3>Safety</h3>
-            <ul>
-              <li>Batch intake — not a live firehose</li>
-              <li>Scrub PII (names, phones, streets, payment handles)</li>
-              <li>Sanitize photos; reduce video to choice stills</li>
-              <li>Human or AI review before trim post-back</li>
-              <li>Never auto-post to the origin social network</li>
-              <li>Extension never holds the Bunny storage key</li>
-            </ul>
-
-            <div id="extension" className="networker-tool">
-              <h3 id="extension-heading">
-                The tool: Clevertree Chat (Chrome extension)
-              </h3>
-              <p>
-                <strong>
-                  One extension for public chat and optional Networker gather.
-                </strong>{" "}
-                Install Clevertree Chat for the IRC + SI side panel on any site
-                (MyProblem → <code>#mp-general</code>). Turn Networker on in
-                Options when you gather from groups you already visit. Read-only
-                gather. No automatic posting. Desktop Chrome side panel.
-              </p>
-              <div className="cta-row">
-                <a className="btn-primary" href="/extension">
-                  Extension page + download
-                </a>
-                <a
-                  className="btn-secondary"
-                  href="/downloads/clevertree-chat-extension.zip"
-                  download
-                >
-                  Download .zip
-                </a>
-                <a
-                  className="btn-secondary"
-                  href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Relay for Networkers — want to help")}`}
-                >
-                  Email to help
-                </a>
-              </div>
-
-              <div id="install">
-                <h4>Install (load unpacked)</h4>
-                <ol>
-                  <li>
-                    Download{" "}
-                    <a href="/downloads/clevertree-chat-extension.zip">
-                      clevertree-chat-extension.zip
-                    </a>{" "}
-                    (same file as{" "}
-                    <a href="https://clevertree.chat/extension">
-                      clevertree.chat/extension
-                    </a>
-                    ).
-                  </li>
-                  <li>
-                    Chrome → <code>chrome://extensions</code> → Developer mode →{" "}
-                    <strong>Load unpacked</strong> → select the unzipped{" "}
-                    <code>clevertree-chat-extension</code> folder
-                  </li>
-                  <li>
-                    For Networker gather: Options → enable Networker → open a
-                    logged-in group page → <strong>Refresh / Gather</strong> when
-                    the collection is stale
-                  </li>
-                </ol>
-                <p className="muted">
-                  Leave the tab open while gathering. Never auto-posts. Humans
-                  still paste origin replies when needed. Forest guest nicks mint
-                  on first send if you have not chosen a name.
-                </p>
-              </div>
-            </div>
+            <p>
+              <Link href="/how-it-works">Read more</Link>
+            </p>
           </section>
 
           <section id="businesses" aria-labelledby="businesses-heading">
-            <p className="eyebrow">Local shops · public free · private optional</p>
             <h2 id="businesses-heading">Good businesses are good neighbors.</h2>
             <p className="section-lead">
-              Answer questions in your community. Share what you know. Sometimes
-              a helpful conversation becomes paid work. Public participation is
-              free.
+              Share your expertise with your community. Answer questions when you
+              want to, build trust by being helpful, and connect with people who
+              may need your services.
+            </p>
+            <p>
+              No subscription. No purchased leads. No obligation to respond.
             </p>
             <figure className="section-graphic">
               <ThemeArt
                 base="/businesses"
-                alt="Local business answering community questions, then optional paid service"
+                alt="Local business answering community questions"
                 width={1024}
                 height={512}
               />
             </figure>
-            <p>
-              Someone asks why their car makes an unfamiliar sound. A mechanic
-              offers useful guidance in the public room. The person may thank
-              them, leave an optional tip when available, or bring the car in for
-              paid work. No purchased lead and no hiring obligation.
-            </p>
             <div className="cta-row">
-              <a className="btn-primary" href="#room">
-                Visit the public room
+              <Link className="btn-primary" href="/businesses">
+                For businesses
+              </Link>
+              <a className="btn-secondary" href="#room-composer">
+                Join the conversation
               </a>
               <a
                 className="btn-secondary"
@@ -268,176 +168,104 @@ export default function HomePage() {
               >
                 Business PDF
               </a>
-              <a
-                className="btn-secondary"
-                href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Business interest — MyProblem")}`}
-              >
-                Contact {CONTACT_EMAIL}
-              </a>
             </div>
-            <p className="disclaimer">
-              Examples are illustrations, not prices or forecasts. See{" "}
-              <Link href="/disclaimers">disclaimers</Link>.
-            </p>
           </section>
 
-          <section id="investors" aria-labelledby="investors-heading">
-            <p className="eyebrow">Infrastructure · Relay-compatible · posted rules</p>
-            <h2 id="investors-heading">Help build the network.</h2>
+          <section
+            className="relay-promo"
+            id="networkers"
+            aria-labelledby="networkers-heading"
+          >
+            <h2 id="networkers-heading">
+              Be the person who connects people with help.
+            </h2>
             <p className="section-lead">
-              Free public intelligence needs real infrastructure. Fund capacity
-              or operate a compatible Relay node under publicly posted rules. No
-              promised return.
+              Already helping people in neighborhood groups or online
+              communities? Become a <strong>Networker</strong>. Gather problems,
+              organize useful information, and help people find their next
+              step—without asking them to leave the communities they already
+              use.
             </p>
-            <figure className="section-graphic">
-              <ThemeArt
-                base="/investors"
-                alt="Regional infrastructure on a Relay-compatible mesh with posted public rules"
-                width={1024}
-                height={576}
-              />
-            </figure>
-            <p>
-              Fund capacity without operating it yourself, or host hardware and
-              connect to the wider network. Operators must keep cross-network
-              compatibility based on the Relay Vision—incompatible isolation is
-              not acceptable.
-            </p>
+            <div className="relay-promo-duo">
+              <figure className="section-graphic">
+                <ThemeArt
+                  base="/networkers-guy-in-chair"
+                  ext="jpg"
+                  alt="Networker at a desk coordinating community help"
+                  width={1024}
+                  height={576}
+                />
+              </figure>
+              <figure className="section-graphic relay-promo-portrait">
+                <ThemeArt
+                  base="/networkers-guy-in-chair-portrait"
+                  ext="jpg"
+                  usePortrait={false}
+                  alt="Networker with headset at dual monitors"
+                  width={768}
+                  height={1024}
+                />
+              </figure>
+            </div>
             <div className="cta-row">
-              <a
-                className="btn-primary"
-                href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Infrastructure participation — MyProblem")}`}
-              >
-                Discuss infrastructure participation
-              </a>
-              <Link className="btn-secondary" href="/rules">
-                Posted rules
+              <Link className="btn-primary" href="/networkers">
+                Learn about Networkers
+              </Link>
+              <Link className="btn-secondary" href="/extension">
+                Extension (developer preview)
               </Link>
             </div>
           </section>
 
-          <section id="simple-max" aria-labelledby="simple-max-heading">
-            <h2 id="simple-max-heading">Simple Max</h2>
-            <p className="section-lead">
-              Relay enforces a product principle called{" "}
-              <strong className="emph">Simple Max</strong> across CleverTree
-              products—not a marketing campaign, a default. Public chat and AI
-              stay free. Private chat is the paid lane when it ships.
+          <section id="about" aria-labelledby="about-heading">
+            <h2 id="about-heading">Simple by default. Powerful when needed.</h2>
+            <p className="section-lead" id="simple-max">
+              Start with an uncomplicated experience. Advanced tools are
+              available when you need them. Public help remains free, without
+              advertising, paid rankings, or artificial feature gates.
             </p>
-            <ul className="steps" style={{ listStyle: "none", padding: 0 }}>
-              <li>
-                <strong>Simple</strong>
-                <p>
-                  The default interface stays minimal. Advanced features remain
-                  available, but stay out of the way until needed.
-                </p>
-              </li>
-              <li>
-                <strong>Max</strong>
-                <p>
-                  Capability is not locked behind premium tiers, upsells, or
-                  advertising. Limits exist only for capacity and safety—not as
-                  a funnel.
-                </p>
-              </li>
-            </ul>
-
-            <h3>How we run</h3>
+            <h3>Public vs private</h3>
             <ul>
-              <li>No salaries, and no subscription for public help.</li>
               <li>
-                Donations welcome for the public utility; people who cannot
-                donate get the same public help.
+                <strong>Public help is free.</strong> Anyone can participate
+                without an account or payment. Public conversations are not
+                confidential—do not share sensitive personal information.
               </li>
               <li>
-                Thorough does not mean slow to notice—daily ops review batch
-                signals and ship updates often the next day.
+                <strong>Private help is planned</strong> for people who need a
+                confidential conversation. Charges will cover privacy,
+                infrastructure, and processing—not a paywall on better AI.
               </li>
             </ul>
             <p>
-              <Link href="/rules">Posted rules</Link>
-              {" · "}
-              <Link href="/privacy">Privacy</Link>
-              {" · "}
-              <Link href="/disclaimers">Disclaimers</Link>
-              {" · "}
-              <Link href="/dev">Dev</Link>
-            </p>
-          </section>
-
-          <section id="lanes" aria-labelledby="lanes-heading">
-            <h2 id="lanes-heading">The same help. A different privacy boundary.</h2>
-            <figure className="section-graphic">
-              <ThemeArt
-                base="/people"
-                alt="Neighbors getting public help in a shared room—no account required"
-                width={1024}
-                height={576}
-              />
-            </figure>
-            <ul>
-              <li>
-                <strong>Public</strong> — free, no account, public conversations,
-                people and SI, optional support only.
-              </li>
-              <li>
-                <strong>Private</strong> — mediated ticket, same help quality,
-                metered model usage, infrastructure and provider costs. Payment
-                covers private service, not superior intelligence.
-              </li>
-            </ul>
-          </section>
-
-          <section id="nothing-hidden" aria-labelledby="nothing-hidden-heading">
-            <h2 id="nothing-hidden-heading">Nothing hidden.</h2>
-            <p className="section-lead">
-              Every participating Relay network must publish its rules. Local
-              legal restrictions must be visible. No hidden shadow censorship.
+              AI organizes help, not opinions. It can make mistakes; its
+              organization is not a guarantee of neutrality or accuracy.
             </p>
             <p>
+              <Link href="/about">About MyProblem</Link>
+              {" · "}
+              <Link href="/funding">Funding</Link>
+              {" · "}
               <Link href="/rules">Posted rules</Link>
               {" · "}
               <Link href="/privacy">Privacy</Link>
-              {" · "}
-              <Link href="/disclaimers">Disclaimers</Link>
             </p>
-          </section>
-
-          <section id="si-different" aria-labelledby="si-heading">
-            <h2 id="si-heading">Why this {SI_FULL} is different</h2>
-            <p className="section-lead">
-              Batch SI on metered providers, driven by posted rules and knowledge.
-              Scratch dies with the job; standing memory is only what rules
-              write. Public help never requires a card.
-            </p>
-          </section>
-
-          <section id="virtues" aria-labelledby="virtues-heading">
-            <h2 id="virtues-heading">Operating principles</h2>
-            <div className="plan-grid">
-              {PRINCIPLES.map((item) => (
-                <article key={item.title}>
-                  <h3>{item.title}</h3>
-                  <p>{item.body}</p>
-                </article>
-              ))}
-            </div>
           </section>
 
           <section id="regions" aria-labelledby="regions-heading">
             <h2 id="regions-heading">Pilot regions</h2>
             <p className="section-lead">
-              Product, merchants, and knowledge base are scoped to these places.
-              Expand by request as new region partitions.
+              Anyone can use the public room. Local businesses and regional
+              knowledge are focused on Georgia (USA) and Israel during the pilot.
             </p>
             <ul className="regions">
               <li className="chip">
                 <span className="chip-dot" aria-hidden="true" />
-                Georgia, USA
+                <Link href="/regions/georgia">Georgia, USA</Link>
               </li>
               <li className="chip">
                 <span className="chip-dot" aria-hidden="true" />
-                Israel
+                <Link href="/regions/israel">Israel</Link>
               </li>
             </ul>
             <p>
@@ -446,6 +274,8 @@ export default function HomePage() {
               >
                 Email region interest
               </a>
+              {" · "}
+              <Link href="/dev">Developer docs</Link>
             </p>
           </section>
         </div>

@@ -56,11 +56,14 @@ export default function DevPage() {
             <Link className="btn-primary" href="/?chat=1#room">
               Open the public room
             </Link>
-            <Link className="btn-secondary" href="/#extension">
-              Relay for Networkers
+            <Link className="btn-secondary" href="/networkers">
+              Networkers
             </Link>
-            <Link className="btn-secondary" href="/#simple-max">
-              How we run
+            <Link className="btn-secondary" href="/extension">
+              Extension (preview)
+            </Link>
+            <Link className="btn-secondary" href="/about#simple-max">
+              About / Simple Max
             </Link>
             <a
               className="btn-secondary"
@@ -86,8 +89,8 @@ export default function DevPage() {
             Ops cadence: daily anonymous tip/batch review, then next-day
             patches—A-team + LLM at corp speed. Goal: detailed user reports
             drive automated triage without a developer in the middle. Public
-            narrative:{" "}
-            <Link href="/how-we-run#daily-ops">how we run · daily ops</Link>.
+            narrative: <Link href="/about">About / Simple Max</Link>. Feature
+            statuses: <code>docs/feature-status.md</code>.
           </p>
         </section>
 

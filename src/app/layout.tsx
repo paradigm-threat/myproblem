@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from "next";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { IBM_Plex_Mono, Literata, Public_Sans } from "next/font/google";
 import { JsonLd } from "@/components/JsonLd";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
@@ -38,10 +40,11 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "MyProblem — Public help, free",
+    default: "MyProblem | Free Community Help & AI Problem Solving",
     template: "%s · MyProblem",
   },
-  description: `Public chat and AI stay free. Ask in #mp-general — people and SI help in-channel. Simple Max: minimal UI, full capability without premium gates. Private chat is the paid lane. Georgia and Israel pilots.`,
+  description:
+    "Get free help with everyday problems. Ask a public community, share advice, and discover AI-organized solutions. No account required. Georgia and Israel pilots.",
   applicationName: "MyProblem",
   category: "technology",
   manifest: "/manifest.webmanifest",
@@ -124,6 +127,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <JsonLd />
         <ServiceWorkerRegister />
         {children}
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );

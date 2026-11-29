@@ -49,7 +49,7 @@ async function ChannelRoomMain({ params, searchParams }: Props) {
         <p className="section-lead" style={{ marginBottom: "1rem" }}>
           Ask in the public room. History is visible. AI and people help
           in-channel. Public chat and AI stay free —{" "}
-          <a href="/#simple-max">how we run</a>.
+          <a href="/about#simple-max">About / Simple Max</a>.
         </p>
       </div>
       <div className="site">

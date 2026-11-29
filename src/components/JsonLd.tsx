@@ -3,7 +3,6 @@ import {
   RELAY_SOURCE_URL,
   RELAY_URL,
   SITE_URL,
-  SI_FULL,
 } from "@/lib/contact";
 
 export function JsonLd() {
@@ -22,15 +21,18 @@ export function JsonLd() {
           "https://gitlab.com/clevertree/myproblem",
           RELAY_SOURCE_URL,
           RELAY_URL,
+          "https://clevertree.chat",
         ],
-        description: `Investigation service for Problems. Public chat and AI stay free. Private chat is the paid lane. Seeking donations for an educational public utility. Powered by Relay.`,
+        description:
+          "Free public community help with AI-organized findings. Operated by Clevertree LLC (Georgia). Public help stays free; private help is planned.",
       },
       {
         "@type": "WebSite",
         "@id": `${SITE_URL}/#website`,
         url: SITE_URL,
         name: "MyProblem",
-        description: `Public ${SI_FULL} front door. Ask in #mp-general. Deferred Projects and a problem-solving knowledge base for Georgia and Israel.`,
+        description:
+          "Ask for help, share advice, and discover AI-organized solutions. No account required.",
         publisher: { "@id": `${SITE_URL}/#organization` },
         inLanguage: "en-US",
       },
@@ -38,39 +40,49 @@ export function JsonLd() {
         "@type": "WebPage",
         "@id": `${SITE_URL}/#webpage`,
         url: SITE_URL,
-        name: "MyProblem — Public help, free",
-        description: `Ask in #mp-general. Public chat and AI stay free. Private chat is the paid lane. Pilots in Georgia and Israel.`,
+        name: "MyProblem | Free Community Help & AI Problem Solving",
+        description:
+          "Get free help with everyday problems. Ask a public community, share advice, and discover AI-organized solutions.",
         isPartOf: { "@id": `${SITE_URL}/#website` },
         about: { "@id": `${SITE_URL}/#organization` },
         primaryImageOfPage: `${SITE_URL}/og.jpg`,
       },
       {
         "@type": "WebPage",
-        "@id": `${SITE_URL}/how-we-run#webpage`,
-        url: `${SITE_URL}/how-we-run`,
-        name: "How we run",
+        "@id": `${SITE_URL}/about#webpage`,
+        url: `${SITE_URL}/about`,
+        name: "About MyProblem",
         description:
-          "Public chat and AI stay free. Private chat is the paid lane. Seeking tax-deductible donations for an educational public utility. Intent, not a contract.",
+          "Simple Max: minimal by default, full public capability without premium gates.",
         isPartOf: { "@id": `${SITE_URL}/#website` },
         about: { "@id": `${SITE_URL}/#organization` },
+      },
+      {
+        "@type": "WebPage",
+        "@id": `${SITE_URL}/knowledge#webpage`,
+        url: `${SITE_URL}/knowledge`,
+        name: "Knowledge · MyProblem",
+        description:
+          "Curated provisional lessons from community help and AI-organized investigations.",
+        isPartOf: { "@id": `${SITE_URL}/#website` },
       },
       {
         "@type": "SoftwareApplication",
         "@id": `${SITE_URL}/#app`,
         name: "MyProblem",
         applicationCategory: "BusinessApplication",
-        operatingSystem: "Web, Android",
+        operatingSystem: "Web",
         url: SITE_URL,
         offers: {
           "@type": "Offer",
-          name: "Free forever (public)",
+          name: "Free public help",
           price: "0",
           priceCurrency: "USD",
           description:
-            "Public rooms and channel AI are free. No card is required to ask in #mp-general. Private chat is the planned paid lane.",
+            "Public help room and AI-organized findings are free. No card required. Private help is planned.",
         },
         description:
-          "Header Clevertree Chat opens #mp-general (fullscreen or extension). Submit via type, speak, or video into IRC. Free forever for public help.",
+          "Public help room for everyday problems. People advise; AI organizes findings.",
       },
     ],
   };

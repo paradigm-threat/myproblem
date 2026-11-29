@@ -7,16 +7,17 @@ import { OG_IMAGE, SITE_URL } from "@/lib/contact";
 export const metadata: Metadata = {
   title: "Disclaimers",
   description:
-    "Examples are not prices or forecasts. Intent is not agreement. Public help stays free.",
+    "Examples are not prices or forecasts. Public help stays free. Planned features are labeled Planned.",
   alternates: { canonical: `${SITE_URL}/disclaimers` },
   openGraph: {
     title: "Disclaimers · MyProblem",
-    description:
-      "Overflow legal and product disclaimers for MyProblem / Relay.",
+    description: "Product and legal disclaimers for MyProblem.",
     url: `${SITE_URL}/disclaimers`,
     images: [OG_IMAGE],
   },
 };
+
+const EFFECTIVE = "November 29, 2026";
 
 export default function DisclaimersPage() {
   return (
@@ -24,9 +25,9 @@ export default function DisclaimersPage() {
       <a className="skip-link" href="#main">
         Skip to main content
       </a>
-      <SiteHeader variant="home" />
+      <SiteHeader />
       <main id="main" className="site legal-page">
-        <p className="eyebrow">Overflow · not the first viewport</p>
+        <p className="eyebrow">Effective {EFFECTIVE}</p>
         <h1 className="legal-title">Disclaimers</h1>
         <ul>
           <li>
@@ -38,24 +39,31 @@ export default function DisclaimersPage() {
             authorizes operation outside accepted limits.
           </li>
           <li>
-            Private chat, Stripe tips, and private tickets are planned or
-            partial—not all are live product.
+            Private chat, Stripe tips, and private tickets are{" "}
+            <strong>Planned</strong>—not live product. See{" "}
+            <code>docs/feature-status.md</code>.
           </li>
           <li>
-            Educational / public-utility and 501(c)(3) language is intent until
-            entity status exists. Do not treat it as a current legal claim.
+            Clevertree Chat extension is an <strong>Experimental</strong>{" "}
+            developer preview. The website room stays available without it.
+          </li>
+          <li>
+            Educational / public-utility and nonprofit language describes intent
+            where noted. Clevertree LLC is a Georgia LLC; do not treat aspirational
+            nonprofit wording as a current tax-exempt claim.
           </li>
           <li>
             Public rooms are public. Do not post sensitive personal information.
           </li>
           <li>
             MyProblem is not a doctor, veterinarian, or lawyer. Emergency and
-            licensed-care redirects stay on screen.
+            licensed-care redirects stay on screen. AI organizes help; it can
+            make mistakes.
           </li>
         </ul>
         <p>
           <Link href="/terms">Terms</Link> · <Link href="/privacy">Privacy</Link>{" "}
-          · <Link href="/#simple-max">How we run</Link> ·{" "}
+          · <Link href="/about#simple-max">About / Simple Max</Link> ·{" "}
           <Link href="/rules">Posted rules</Link>
         </p>
       </main>

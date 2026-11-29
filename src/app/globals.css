@@ -1928,9 +1928,79 @@ section h2 {
 }
 
 .hero-chat .hero-lead {
-  max-width: 34rem;
+  max-width: 40rem;
   margin-bottom: 0;
   color: var(--text-secondary, var(--muted));
+}
+
+.hero-trust {
+  margin: 0.35rem 0 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--ink);
+  max-width: 40rem;
+}
+
+.hero-ctas {
+  margin-top: 0.75rem;
+}
+
+.marketing {
+  max-width: min(72rem, 100%);
+  padding-bottom: 3rem;
+}
+
+.marketing section {
+  scroll-margin-top: 5.5rem;
+  margin-top: 2.75rem;
+}
+
+.example-chips {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.example-chip {
+  display: inline-block;
+  max-width: 100%;
+  text-decoration: none;
+  color: inherit;
+  padding: 0.55rem 0.85rem;
+  line-height: 1.35;
+  white-space: normal;
+}
+
+#room,
+#room-composer {
+  scroll-margin-top: 5.5rem;
+}
+
+.knowledge-list {
+  list-style: none;
+  padding: 0;
+  margin: 1.5rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.knowledge-list li {
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--line, #d9ded6);
+}
+
+.knowledge-list .muted {
+  color: var(--muted);
+  font-size: 0.95rem;
+  margin: 0.35rem 0 0;
+}
+
+.knowledge-article h2 {
+  margin-top: 1.75rem;
 }
 
 .hero-chat-room {

@@ -4,11 +4,10 @@ import { SITE_URL } from "@/lib/contact";
 
 export const metadata: Metadata = {
   title: "How we run",
-  description: "Simple Max and how MyProblem runs.",
-  alternates: { canonical: `${SITE_URL}/#simple-max` },
   robots: { index: false, follow: true },
+  alternates: { canonical: `${SITE_URL}/about` },
 };
 
-export default function HowWeRunRedirectPage() {
-  return <HashSectionRedirect hash="simple-max" />;
+export default function HowWeRunRedirect() {
+  return <HashSectionRedirect path="/about" hash="simple-max" />;
 }

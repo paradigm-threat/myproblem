@@ -3,12 +3,11 @@ import { HashSectionRedirect } from "@/components/HashSectionRedirect";
 import { SITE_URL } from "@/lib/contact";
 
 export const metadata: Metadata = {
-  title: "Funding and node operation",
-  description: "Fund capacity or operate Relay-compatible hardware.",
-  alternates: { canonical: `${SITE_URL}/#investors` },
+  title: "Funding",
   robots: { index: false, follow: true },
+  alternates: { canonical: `${SITE_URL}/funding` },
 };
 
-export default function InvestorsRedirectPage() {
-  return <HashSectionRedirect hash="investors" />;
+export default function InvestorsRedirect() {
+  return <HashSectionRedirect path="/funding" hash="" />;
 }

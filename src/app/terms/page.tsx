@@ -11,7 +11,7 @@ import {
 } from "@/lib/contact";
 
 const DESCRIPTION =
-  "Terms and disclaimers for MyProblem by Clevertree LLC (Georgia). Ticket-based help — not a substitute for licensed professional advice.";
+  "Terms for MyProblem by Clevertree LLC (Georgia). Public help room first — not a substitute for licensed professional advice.";
 
 export const metadata: Metadata = {
   title: "Terms of Service & Disclaimers",
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "MyProblem — Terms & Disclaimers",
     description:
-      "Clevertree LLC terms for MyProblem.app: everyday problem investigation, softer professional limits, and pilot service rules.",
+      "Clevertree LLC terms for MyProblem.app: public help room, everyday problems, pilot service rules.",
     url: `${SITE_URL}/terms`,
     images: [OG_IMAGE],
   },
@@ -33,7 +33,7 @@ export const metadata: Metadata = {
 };
 
 const EFFECTIVE =
-  "November 17, 2026 (KB speculative / no boosting; tickets anonymized for SI training)";
+  "November 29, 2026 (channel-first public room; anonymized records may improve AI organization)";
 
 export default function TermsPage() {
   return (
@@ -73,32 +73,36 @@ export default function TermsPage() {
         <section className="legal-section" aria-labelledby="what-heading">
           <h2 id="what-heading">2. What MyProblem is</h2>
           <p>
-            MyProblem is a <strong>ticket-first investigation service</strong>.
-            People capture a Problem with audio and stills (no server video
-            upload), we queue investigation as deferred{" "}
-            <strong>Projects</strong>, and when useful we may help connect you
-            with local businesses in our pilot regions. Deep research runs when
-            capacity allows — we prioritize thoroughness over instant answers.
+            MyProblem is a <strong>channel-first public help service</strong>.
+            Primary intake is the public help room on{" "}
+            <a href={SITE_URL}>{SITE_URL.replace("https://", "")}</a>: people ask
+            and advise in public; AI ({SI_FULL}) organizes findings. Durable
+            problem tickets mint when batch needs lasting tracking—not on every
+            post. When useful we may help connect you with local businesses in
+            pilot regions. Deep research runs when capacity allows — we
+            prioritize thoroughness over instant answers.
           </p>
           <p>
-            Pilots are scoped to <strong>Georgia (USA)</strong> and{" "}
+            Anyone may use the public room. Local business and knowledge pilots
+            are scoped to <strong>Georgia (USA)</strong> and{" "}
             <strong>Israel</strong>. The product is powered by{" "}
             <a href={RELAY_URL} rel="noopener noreferrer" target="_blank">
               Relay
             </a>{" "}
-            for networking and Problem dossiers.
+            for networking and problem dossiers.
           </p>
           <p>
-            <strong>We do not answer business phone lines today.</strong> Shops
-            may link their websites (or QR codes) to MyProblem ticket creation
-            so customers can record audio and add photos in a process similar to
-            “calling first,” without us picking up a PSTN/VoIP line. Automated
-            inbound VoIP into the same ticket pipeline is a possible future
-            feature, not a current promise.
+            <strong>Public conversations are public.</strong> Do not post
+            addresses, phones, payment details, or other sensitive information.
+            Private / confidential help is <strong>Planned</strong>, not a
+            current promise. Feature statuses live in{" "}
+            <code>docs/feature-status.md</code>.
           </p>
           <p>
-            The service is early / coming soon. Features, availability, and
-            regions may change.
+            <strong>We do not answer business phone lines today.</strong>{" "}
+            Automated inbound VoIP into a ticket pipeline is a possible future
+            feature, not a current promise. The service is early; features,
+            availability, and regions may change.
           </p>
         </section>
 
@@ -222,10 +226,11 @@ export default function TermsPage() {
             because absolute “never lose” access is impossible.
           </p>
           <p>
-            <strong>Training:</strong> {TICKET_TRAINING_NOTICE} Submitting a
-            ticket means you understand anonymized ticket content may improve
-            the SI and related models. Identity and raw PII are not the training
-            target — see the PII policy below.
+            <strong>Learning from anonymized records:</strong>{" "}
+            {TICKET_TRAINING_NOTICE} Submitting or discussing a problem means
+            you understand scrubbed content may improve organization and
+            evaluation. Identity and raw PII are not the learning target — see
+            the PII policy below and Privacy.
           </p>
           <p>
             You are responsible for content you submit (audio, photos, text).
@@ -382,7 +387,7 @@ export default function TermsPage() {
             <strong>not</strong> automatically convey ownership of the Relay
             gateway fleet or unrelated mesh projects unless a written deal says
             otherwise. See the{" "}
-            <a href="/#simple-max">How we run</a> section for the public statement
+            <a href="/about#simple-max">About / Simple Max</a> section for the public statement
             in plain language.
           </p>
         </section>

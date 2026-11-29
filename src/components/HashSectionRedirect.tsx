@@ -2,12 +2,19 @@
 
 import { useEffect } from "react";
 
-/** Client redirect so old marketing URLs land on homepage hash sections. */
-export function HashSectionRedirect({ hash }: { hash: string }) {
+/** Client redirect to a path + optional hash (old marketing URLs). */
+export function HashSectionRedirect({
+  hash,
+  path = "/",
+}: {
+  hash: string;
+  path?: string;
+}) {
   useEffect(() => {
     const id = hash.replace(/^#/, "");
-    window.location.replace(`/#${id}`);
-  }, [hash]);
+    const base = path.endsWith("/") && path !== "/" ? path.slice(0, -1) : path;
+    window.location.replace(id ? `${base}#${id}` : base);
+  }, [hash, path]);
 
   return (
     <p className="site" style={{ padding: "2rem 0" }}>

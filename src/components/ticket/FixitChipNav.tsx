@@ -5,9 +5,8 @@ import { useEffect, useLayoutEffect, useState } from "react";
 const SECTIONS = [
   { id: "overview", label: "Overview" },
   { id: "photos", label: "Photos" },
-  { id: "routes", label: "Routes" },
+  { id: "routes", label: "Approaches" },
   { id: "advice", label: "Advice / Chat" },
-  { id: "approaches", label: "Approaches" },
   { id: "safety", label: "Safety" },
 ] as const;
 

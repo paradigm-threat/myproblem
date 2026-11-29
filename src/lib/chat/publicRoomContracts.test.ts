@@ -9,10 +9,11 @@ function read(rel: string): string {
 }
 
 describe("public room intake contracts", () => {
-  it("homepage embeds the public room above Relay vision (no hero CTA strip)", () => {
+  it("homepage embeds the public room with consumer help CTAs (no ticket form)", () => {
     const page = read("src/app/page.tsx");
     expect(page).toMatch(/PublicChatShell/);
-    expect(page).toMatch(/VisionStrip/);
+    expect(page).toMatch(/Ask for help/);
+    expect(page).toMatch(/Help belongs to everyone/);
     expect(page).toMatch(/mp-general/);
     expect(page).not.toMatch(/OpenChatButton/);
     expect(page).not.toMatch(/Enter the public room/);

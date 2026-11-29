@@ -9,9 +9,9 @@ export const SI = "SI";
 export const SI_FULL = "SI (Super Intelligence, i.e. AI)";
 /** Quiet footer naming line — link to homepage #si-different for the why. */
 export const SI_FOOTER_GLOSS = "We say SI (Super Intelligence, i.e. AI).";
-/** Ticket submission / legal notice — anonymized tips may train SI. */
+/** Ticket / legal notice — anonymized records improve organization and evaluation. */
 export const TICKET_TRAINING_NOTICE =
-  "All tickets are anonymized but will be used to train the SI (Super Intelligence, i.e. AI).";
+  "Anonymized problem records may be used to organize knowledge, evaluate approaches, and improve how AI summarizes findings—not to sell your identity.";
 
 /** Shared social preview — subpages must set openGraph.images or Next omits og:image. */
 export const OG_IMAGE = {
