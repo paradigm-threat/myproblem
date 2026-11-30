@@ -120,6 +120,20 @@ Kinds include: enqueue body filing, IRC log batches, spam ascertain, key mint/re
 - Permanent SoT writes happen **here** (Phase 1), not on live Intake.
 - **`kind: irc_log`:** read `var/clevertree-live/queue/irc_log/*.json` (or API `action=drain_irc_logs`). Payload is a JSONL segment of raw lines (`ts`, `topic`, `visitor`, `body`, `source`). Register visitors → short ids in `users/index.json`. If `rules.md` allows (`chat_store: full`, default), append minimized `{"t","u","b"}` lines to `pages/<page>/chat/YYYY-MM-DD.jsonl`. If `chat_store: never`, mark job skipped — do not write transcripts. Craft rooms (e.g. `ga-savannah-cat-rescue`) use the same path as debate rooms.
 
+### Paradigm Threat (`#pt`)
+
+One IRC channel; topics via trailing `[[t:N]]` from tip [`chat/topics.json`](../../pt/paradigm-threat-files/chat/topics.json). Tip SI Browse is [`hooks/client/si/panel.md`](../../pt/paradigm-threat-files/hooks/client/si/panel.md) (index only). Debate board SoT stays in clevertree-chat-comments (`board.snapshot`).
+
+Drain this room:
+
+1. Read `#pt` history (`GET /chat/api/history?channel=pt&limit=…` / JSONL under `/opt/relay/chat/logs/pt`). Attribute by `topic_id` / `[[t:N]]`. Propose moves off `general` when keywords match — **never mint** new topic ids (human index only).
+2. Refresh tip `panel.md` sections in priority order: **Open investigations** → **Needs work** → **Settled / historical** → topic list alignment → assessment URL lines. Links only; no long critiques in the panel body.
+3. Write detailed assessments with `put_si_artifact` → Bunny `inbox/si/…`; put the CDN URL on the panel. Curated dossiers stay on the files tip.
+4. Comments axes (keys / `position.md`): [`refile_pt_batch.py`](../../clevertree-chat/scripts/refile_pt_batch.py) / `action=drain_claims` — does **not** rewrite IRC JSONL (that is [`consolidate_pt_channels.py`](../../clevertree-chat/scripts/consolidate_pt_channels.py)).
+5. Optional in-channel `SI batch:` teasers via `clevertree-si` (full steps stay in the room / panel).
+
+Agent loop for guest asks: tip [`docs/CHAT_REQUEST_RESPONSE.md`](../../pt/paradigm-threat-files/docs/CHAT_REQUEST_RESPONSE.md). Log merge ops: tip [`docs/PT_CHAT_LOG_MERGE.md`](../../pt/paradigm-threat-files/docs/PT_CHAT_LOG_MERGE.md).
+
 ---
 
 ## After drain + merge session
