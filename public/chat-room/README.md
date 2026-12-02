@@ -4,12 +4,21 @@ Shared room chrome for web embed, full page, Relay side panel, and the Android A
 
 - **Demo embed:** [`embed.html`](embed.html) (seed messages)
 - **Production / APK shell:** [`live.html`](live.html) — query `channel`, `api`, `title`, `collection`, `topic`, `theme`, `ai` (no seeds)
+- **Channel policy:** [`channel-policy.json`](channel-policy.json) — `network_channels` (`#web`, `#ga-general`, `#il-general`, `#staff`, `#alerts`) ship in every picker; repos with `listed: false` (Flashback, PT, SongWalker, SNESology, Staff) appear only when the host passes `channel` / `data-channel` / `siteChannels` (Staff is also a network channel)
+- **`#web` SI panel:** [`si/web/panel.md`](si/web/panel.md) — front-door routing desk (regions + new-channel requests)
+- **`#staff` SI panel:** [`si/staff/panel.md`](si/staff/panel.md) — ops desk (approvals, `!mcp`; same fronts pattern as `#web`)
+
+- **Chat server:** room menu → Settings (`localStorage` `clevertree.room.apiBase.v1`, default `api.clevertree.chat`)
+- **Add channel / search:** icon + Search in the channel menu; LIST/WHO on the connected host (Channels | People). People open Direct `@nick` (`clevertree.room.queries.v1`). Custom channels: `clevertree.room.customChannels.v1` (no per-channel server)
+- **First post:** soft-claim + Ergo NICK registration ([`docs/nicks.md`](../../docs/nicks.md)); DMs are real IRC PMs (SI panel hidden)
 
 ## Language packs (Hebrew + English)
 
 Shared UI copy lives under [`i18n/`](i18n/) (`en.json`, `he.json`, `index.json`). The loader is [`i18n.js`](i18n.js).
 
 - Auto-detect: browser/device locale (`navigator.languages` on web; system locale on Android/iOS) picks a known pack (e.g. Hebrew devices → `he` + RTL). Override with `?lang=he`, mount `{ lang }`, or `localStorage.clevertree.room.lang`.
+- Order: explicit `lang` → saved `clevertree.room.lang` → **page default** → browser/device locale → `en`.
+- Page default (e.g. a Hebrew landing page): `<meta name="clevertree:default-lang" content="he">`, mount `{ defaultLang: "he" }`, `?defaultLang=he` on `live.html` / `embed.html`, or Android/iOS `ClevertreeRoomConfig(defaultLang = "he")`. It only applies when the visitor has not picked a language.
 - Pack `meta.dir` drives RTL (Hebrew) without Hebrew-specific CSS branches.
 - Adding a language later: drop `i18n/{code}.json`, list it in `index.json`, run `node scripts/embed_room_i18n.js` (also run by sync scripts), sync assets — no Android/iOS API rewiring.
 - English remains the fallback for missing keys / unknown codes.
@@ -37,9 +46,18 @@ The rail button toggles **Hide chat** / **Show chat**. That is the user's choice
 - Name edits while hidden stay local (`clevertree.nick`) and are filed with the server on the next Show chat.
 - The extension side panel (`surface=side`) ignores the page hide/show key. The in-page launcher always opens the in-page room.
 
-## Full screen button
+## Maximize button
 
-`data-role="si-fullscreen"` sits right of Share in the SI rail (`si-rail-actions`). It toggles `ct-room-maximized` on the room host (fixed, `inset:0`, `100dvw`/`100dvh`, body scroll lock) and also asks the browser for the Fullscreen API on the host (`requestFullscreen` / `webkitRequestFullscreen`). The CSS class is the fallback for WebViews/iOS. While maximized only `.history` and the SI panes scroll; `fullscreenchange` and Esc keep the button (`aria-pressed`, "Enter/Exit full screen") in sync. Nothing is persisted.
+`data-role="chrome-fullscreen"` in the shared header dock tools (legacy alias `si-fullscreen`). Toggles in-page maximize only: launcher `dock=fullscreen` or embed `.ct-room-maximized` (fixed, `inset:0`, `100dvw`/`100dvh`, body scroll lock). Does **not** call the browser Fullscreen API — that hid OS chrome and broke edge docking. While maximized only `.history` and the SI panes scroll; Esc exits. Edge docks clear maximize and leave the page scrollable. Nothing is persisted.
+
+### Host integration (stacking)
+
+Room CSS owns stacking so hosts do **not** need site-specific `z-index` band rules:
+
+- **Inline embed** (`.ct-room-host` without maximize/dock): `position:relative; z-index:auto` — stays under host headers.
+- **Maximized / edge-docked**: `position:fixed; inset:0` (maximize) + high `z-index`, `contain:none`. The room also portals to `document.body` so a host stacking context (`isolation`, low parent `z-index`, `contain:paint`) cannot trap it under site chrome.
+
+Hosts may keep layout only (fixed-header `padding-top`, mount height/borders, article margins). Do not re-declare room `z-index:401` / `z-index:auto` overrides — they fight this stylesheet.
 
 ## `<ct-affirm>` confirmations (ct-builtins.js)
 

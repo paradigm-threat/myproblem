@@ -3,7 +3,7 @@ import { resolveChannel } from "@/lib/chat/channels";
 import { CHAT_API_BASE } from "@/lib/contact";
 
 /** Bump when public/chat-room assets change. */
-export const ROOM_ASSET_V = "20261129-en-fallback";
+export const ROOM_ASSET_V = "20261202-stack";
 
 export type ChatLauncherGlobal = {
   mountButton: (
@@ -63,7 +63,7 @@ function wsBaseFromHttp(httpBase: string): string {
 }
 
 export function launcherOptsForChannel(
-  channel: ChatChannel = resolveChannel("mp-general"),
+  channel: ChatChannel = resolveChannel("ga-general"),
 ): Record<string, unknown> {
   const topic = channel.ircChannel.replace(/^#/, "");
   const intakeWs = `${wsBaseFromHttp(CHAT_API_BASE)}/api/chat/ws?topic=${encodeURIComponent(topic)}`;
@@ -137,7 +137,7 @@ export async function openPublicChat(
   const api = await ensureChatLauncher();
   if (!api) return false;
   const opts = {
-    ...launcherOptsForChannel(channel || resolveChannel("mp-general")),
+    ...launcherOptsForChannel(channel || resolveChannel("ga-general")),
     ...extra,
   };
   api.open(opts);
@@ -149,6 +149,6 @@ export async function togglePublicChat(
 ): Promise<boolean> {
   const api = await ensureChatLauncher();
   if (!api) return false;
-  api.toggle(launcherOptsForChannel(channel || resolveChannel("mp-general")));
+  api.toggle(launcherOptsForChannel(channel || resolveChannel("ga-general")));
   return true;
 }
