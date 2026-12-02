@@ -55,7 +55,7 @@ export default function NetworkersPage() {
           <li>
             <strong>Gather</strong>
             <p>
-              Use the Clevertree Chat extension (developer preview) to capture
+              Use the Clevertree Chat extension (Chrome Web Store) to capture
               what is already visible in your session as ticket candidates.
             </p>
           </li>
@@ -84,7 +84,7 @@ export default function NetworkersPage() {
         </ul>
         <div className="cta-row">
           <Link className="btn-primary" href="/extension">
-            Extension (developer preview)
+            Get the extension
           </Link>
           <a
             className="btn-secondary"

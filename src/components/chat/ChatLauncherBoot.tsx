@@ -28,7 +28,7 @@ type Props = {
  * Disabled on the homepage embed — the room is already on the page.
  */
 export function ChatLauncherBoot({
-  channelSlug = "mp-general",
+  channelSlug = "ga-general",
   enabled = true,
 }: Props) {
   const channel = resolveChannel(channelSlug);

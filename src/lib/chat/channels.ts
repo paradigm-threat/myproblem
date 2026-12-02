@@ -10,14 +10,16 @@ export type ChatChannel = {
   defaultLang?: string;
 };
 
-export const DEFAULT_CHANNEL_SLUG = "mp-general";
+/** MyProblem product default = Georgia region entry (#mp-general retired). */
+export const DEFAULT_CHANNEL_SLUG = "ga-general";
 
 export const DEMO_CHANNELS: Record<string, ChatChannel> = {
-  "mp-general": {
-    slug: "mp-general",
-    ircChannel: "#mp-general",
-    title: "MyProblem general",
-    path: "/c/mp-general",
+  /** Georgia region entry — collections (e.g. Savannah Cat Rescue) live under it. */
+  "ga-general": {
+    slug: "ga-general",
+    ircChannel: "#ga-general",
+    title: "MyProblem Georgia",
+    path: "/c/ga-general",
   },
   "ga-savannah-cat-rescue": {
     slug: "ga-savannah-cat-rescue",
@@ -42,6 +44,16 @@ export const DEMO_CHANNELS: Record<string, ChatChannel> = {
     path: "/c/ga-savannah-cat-rescue",
     collectionId: "savannah-cat-rescue",
   },
+  /**
+   * Retired alias: old `#mp-general` / `/c/mp-general` links resolve to Georgia.
+   * Kept so bookmarks and extension sticky picks still land somewhere real.
+   */
+  "mp-general": {
+    slug: "ga-general",
+    ircChannel: "#ga-general",
+    title: "MyProblem Georgia",
+    path: "/c/ga-general",
+  },
 };
 
 export function normalizeChannelSlug(raw: string | undefined | null): string {
@@ -51,7 +63,7 @@ export function normalizeChannelSlug(raw: string | undefined | null): string {
     .toLowerCase();
 }
 
-/** Always returns a channel — unknown → mp-general. */
+/** Always returns a channel — unknown → ga-general. */
 export function resolveChannel(slug?: string | null): ChatChannel {
   const key = normalizeChannelSlug(slug);
   if (key && DEMO_CHANNELS[key]) {
@@ -60,6 +72,9 @@ export function resolveChannel(slug?: string | null): ChatChannel {
     if (key === "savannah-cat-rescue") {
       return DEMO_CHANNELS["ga-savannah-cat-rescue"];
     }
+    if (key === "mp-general") {
+      return DEMO_CHANNELS["ga-general"];
+    }
     return ch;
   }
   return DEMO_CHANNELS[DEFAULT_CHANNEL_SLUG];
@@ -67,7 +82,7 @@ export function resolveChannel(slug?: string | null): ChatChannel {
 
 export function demoChannelList(): ChatChannel[] {
   return [
-    DEMO_CHANNELS["mp-general"],
+    DEMO_CHANNELS["ga-general"],
     DEMO_CHANNELS["ga-savannah-cat-rescue"],
     DEMO_CHANNELS["il-general"],
   ];

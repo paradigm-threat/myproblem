@@ -35,7 +35,7 @@ The AI path receives batches. It does not dump raw captures into standing stores
 
 ### End-user experience
 
-Homepage SoT is the public IRC room (`#mp-general` by default; collection rooms via `/c/…`), opened from header Chat. Ask there so publicity is obvious—type, speak, or video. Tip-repo submission queues are not the public submit path.
+Homepage SoT is the public IRC room (`#ga-general` by default; collection rooms via `/c/…`), opened from header Chat. Ask there so publicity is obvious—type, speak, or video. Tip-repo submission queues are not the public submit path.
 
 ### Revenue
 
@@ -52,7 +52,7 @@ Public chat and channel AI stay free. Private chat is the paid lane that funds c
 
 ## Pilot
 
-Demo allowlist: `#mp-general` and `#ga-savannah-cat-rescue`. Hidden channel menu links only those. Savannah pilot still ties Nextdoor Stray Cats → IRC → CleverTree WS.
+Demo allowlist: `#ga-general`, `#ga-savannah-cat-rescue`, `#il-general`. Hidden channel menu links only those. Savannah pilot still ties Nextdoor Stray Cats → IRC → CleverTree WS.
 
 ## Status
 

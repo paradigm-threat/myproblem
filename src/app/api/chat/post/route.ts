@@ -12,7 +12,7 @@ const UUID_RE =
 
 /**
  * Proxy a public problem post into Clevertree chat host (→ IRC bridge).
- * Demo channels resolve via allowlist; unknown → #mp-general.
+ * Demo channels resolve via allowlist; unknown → #ga-general.
  *
  * Does **not** mint tip UUIDs or write tip-repo queues. Channel talk *is*
  * submit; batch SI may create tickets later only if tracking is needed.

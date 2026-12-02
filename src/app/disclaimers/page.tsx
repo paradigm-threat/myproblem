@@ -44,8 +44,14 @@ export default function DisclaimersPage() {
             <code>docs/feature-status.md</code>.
           </li>
           <li>
-            Clevertree Chat extension is an <strong>Experimental</strong>{" "}
-            developer preview. The website room stays available without it.
+            Clevertree Chat extension is available on the{" "}
+            <a
+              href="https://chromewebstore.google.com/detail/clevertree-chat/pbhcpphmeikecencojgnblfkmejfmgol"
+              rel="noopener"
+            >
+              Chrome Web Store
+            </a>
+            . The website room stays available without it.
           </li>
           <li>
             Educational / public-utility and nonprofit language describes intent

@@ -66,6 +66,18 @@ Ops: `action=drain_investigate`, `action=quota_status`. Deny replies: `SI: inves
 
 **Channel media AI:** every `[[mp:media]]` audio/video post auto-enqueues on the chat host (`var/clevertree-live/queue/channel_asr/`). **Audio** drains first (priority 0). **Video** is delayed (`CLEVERTREE_ASR_VIDEO_DELAY_SEC`, default 120s), then ffmpeg samples stills for **Groq VL** describe + strips mono audio for **Groq Whisper**; if VL is unavailable/soft-capped, reply is ASR-only. Soft caps: `CLEVERTREE_ASR_SOFT_RPD=1500` / `CLEVERTREE_ASR_SOFT_RPM=15` and vision soft caps. Default Whisper `whisper-large-v3-turbo`. **No Bedrock Whisper**; Bedrock Claude vision failover is later. On Groq 429 / soft cap, jobs stay `pending` with `not_before` (never drop).
 
+### On-demand chat history translation (Clevertree room)
+
+Room UI language (`en` / `he`, switcher + page default) requests translations only for **visible** history lines (`action=translate_lines`), working viewport-first then scrolling up. Each `(message_id, target_lang)` is cached once in host `history.sqlite` for all visitors — never written back to IRC/Ergo (no translation loops). Soft Free-tier gate ahead of Groq’s published Free caps for `openai/gpt-oss-20b` (**~30 RPM / 1,000 RPD / 8K TPM / 200K TPD**, org-wide; confirm in [Groq Limits](https://console.groq.com/settings/limits)):
+
+| Soft gate | Default |
+|---|---|
+| `CLEVERTREE_TRANSLATE_SOFT_RPM` | `12` |
+| `CLEVERTREE_TRANSLATE_SOFT_RPD` | `600` |
+| `CLEVERTREE_TRANSLATE_BATCH_SIZE` | `8` (JSON micro-batch + channel/SI context) |
+
+429 → Bedrock failover when configured, else `pending` + `not_before`. Thumbs up/down are a **quality statistic** only (`translation_feedback`, soft **5 feedbacks per unique user**); negative votes do **not** auto-redo yet. Detail: Clevertree [`docs/chat-host.md`](../../clevertree-chat/docs/chat-host.md).
+
 ---
 
 ## Context, not training (MVP)

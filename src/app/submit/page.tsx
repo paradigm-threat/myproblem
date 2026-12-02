@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 
 /**
- * /submit retired — public problems go in the homepage Clevertree room (#mp-general).
+ * /submit retired — public problems go in the homepage Clevertree room (#ga-general).
  * Client redirect preserves #room (HTTP Location cannot carry a fragment).
  */
 export default function SubmitRedirectPage() {

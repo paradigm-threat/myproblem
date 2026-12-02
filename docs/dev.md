@@ -8,7 +8,7 @@
 
 ## Where we are
 
-MyProblem is a free-forever SI (Super Intelligence, i.e. AI) front door for everyone — local problems and businesses. **Submit = talk in the public IRC / Clevertree room** (homepage `#mp-general`; collection rooms via `/c/…`). Type, speak, or video posts into the channel. Investigation is **batched** (Projects + KB), not a realtime frontier chatbot. Tips / `/t/<slug>` pages exist when batch SI decides channel traffic needs durable tracking — **not** on every homepage ask. `/submit` redirects to `/#room`.
+MyProblem is a free-forever SI (Super Intelligence, i.e. AI) front door for everyone — local problems and businesses. **Submit = talk in the public IRC / Clevertree room** (homepage `#ga-general`; collection rooms via `/c/…`). Type, speak, or video posts into the channel. Investigation is **batched** (Projects + KB), not a realtime frontier chatbot. Tips / `/t/<slug>` pages exist when batch SI decides channel traffic needs durable tracking — **not** on every homepage ask. `/submit` redirects to `/#room`.
 
 ---
 
@@ -51,7 +51,7 @@ Access may require an invite. Email [ari@asu.edu](mailto:ari@asu.edu) if you wan
 - SI terminology + training notice on site/legal
 - Nextdoor pilot seed `garage-ring-power`
 - Intake: topical slug suggest, Bunny expire helpers, still scrub / local research contracts
-- **Homepage Clevertree room** (`#mp-general`); `/submit` → `/#room`; type/speak/video → Bunny → channel
+- **Homepage Clevertree room** (`#ga-general`); `/submit` → `/#room`; type/speak/video → Bunny → channel
 - Unpublish-slug API (drop public link; tip kept)
 - This `/dev` page + living `docs/dev.md`
 - Intake production redeploy with `mint_slug`, `suggest-slug`, `unpublish-slug`, Bunny expire helpers

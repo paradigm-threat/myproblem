@@ -7,15 +7,21 @@ import {
 } from "./channels";
 
 describe("resolveChannel", () => {
-  it("defaults homepage-style empty slug to mp-general", () => {
+  it("defaults homepage-style empty slug to ga-general", () => {
     const ch = resolveChannel(undefined);
     expect(ch.slug).toBe(DEFAULT_CHANNEL_SLUG);
-    expect(ch.ircChannel).toBe("#mp-general");
-    expect(ch.path).toBe("/c/mp-general");
+    expect(ch.ircChannel).toBe("#ga-general");
+    expect(ch.path).toBe("/c/ga-general");
   });
 
-  it("resolves mp-general and ga-savannah-cat-rescue", () => {
-    expect(resolveChannel("mp-general").ircChannel).toBe("#mp-general");
+  it("retires mp-general as an alias of ga-general", () => {
+    const ch = resolveChannel("mp-general");
+    expect(ch.slug).toBe("ga-general");
+    expect(ch.ircChannel).toBe("#ga-general");
+    expect(ch.path).toBe("/c/ga-general");
+  });
+
+  it("resolves ga-savannah-cat-rescue", () => {
     expect(resolveChannel("#ga-savannah-cat-rescue").ircChannel).toBe(
       "#ga-savannah-cat-rescue",
     );
@@ -27,18 +33,18 @@ describe("resolveChannel", () => {
     expect(ch.path).toBe("/c/ga-savannah-cat-rescue");
   });
 
-  it("unknown slug still returns a room (mp-general)", () => {
+  it("unknown slug still returns a room (ga-general)", () => {
     const ch = resolveChannel("totally-unknown-xyz");
-    expect(ch.ircChannel).toBe("#mp-general");
+    expect(ch.ircChannel).toBe("#ga-general");
   });
 
-  it("demo allowlist is exactly three rooms", () => {
+  it("demo allowlist is the three live rooms", () => {
     const list = demoChannelList();
     expect(list).toHaveLength(3);
     expect(list.map((c) => c.slug).sort()).toEqual([
+      "ga-general",
       "ga-savannah-cat-rescue",
       "il-general",
-      "mp-general",
     ]);
   });
 
@@ -50,6 +56,6 @@ describe("resolveChannel", () => {
   });
 
   it("normalizes hash and case", () => {
-    expect(normalizeChannelSlug("#MP-General")).toBe("mp-general");
+    expect(normalizeChannelSlug("#GA-General")).toBe("ga-general");
   });
 });

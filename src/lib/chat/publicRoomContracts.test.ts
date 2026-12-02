@@ -14,7 +14,7 @@ describe("public room intake contracts", () => {
     expect(page).toMatch(/PublicChatShell/);
     expect(page).toMatch(/Ask for help/);
     expect(page).toMatch(/Help belongs to everyone/);
-    expect(page).toMatch(/mp-general/);
+    expect(page).toMatch(/ga-general/);
     expect(page).not.toMatch(/OpenChatButton/);
     expect(page).not.toMatch(/Enter the public room/);
     expect(page).not.toMatch(/Type \/ speak \/ video/);
@@ -37,11 +37,12 @@ describe("public room intake contracts", () => {
     expect(form).not.toMatch(/OutboxQueue/);
   });
 
-  it("channel allowlist is mp-general + savannah rescue", () => {
+  it("channel allowlist is ga-general + savannah rescue (+ retired mp-general alias)", () => {
     const channels = read("src/lib/chat/channels.ts");
-    expect(channels).toMatch(/"mp-general"/);
+    expect(channels).toMatch(/"ga-general"/);
     expect(channels).toMatch(/"ga-savannah-cat-rescue"/);
-    expect(channels).toMatch(/DEFAULT_CHANNEL_SLUG = "mp-general"/);
+    expect(channels).toMatch(/DEFAULT_CHANNEL_SLUG = "ga-general"/);
+    expect(channels).toMatch(/Retired alias/);
   });
 
   it("overlay posts to /api/chat/post and Bunny media path", () => {
@@ -143,7 +144,7 @@ describe("public room intake contracts", () => {
     const catalog = JSON.parse(
       read("public/chat-room/tracked-problems.demo.json"),
     );
-    const rows = catalog.by_topic["mp-general"];
+    const rows = catalog.by_topic["ga-general"];
     expect(Array.isArray(rows)).toBe(true);
     const lamp = rows.find(
       (r: { id: string }) => r.id === "lamp-coach-lantern",

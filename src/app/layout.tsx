@@ -78,7 +78,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "MyProblem — Public help, free",
     description:
-      "Ask in #mp-general. Public chat and AI stay free. Simple Max interface principle. Private chat is the paid lane.",
+      "Ask in #ga-general. Public chat and AI stay free. Simple Max interface principle. Private chat is the paid lane.",
     url: SITE_URL,
     siteName: "MyProblem",
     locale: "en_US",
@@ -89,7 +89,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "MyProblem — Public help, free",
     description:
-      "Ask in #mp-general. Public chat and AI stay free. Private chat is the paid lane.",
+      "Ask in #ga-general. Public chat and AI stay free. Private chat is the paid lane.",
     images: [OG_IMAGE.url],
   },
   appleWebApp: {

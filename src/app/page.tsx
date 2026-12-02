@@ -12,7 +12,7 @@ import {
   SITE_URL,
 } from "@/lib/contact";
 
-const HOME_CHANNEL = resolveChannel("mp-general");
+const HOME_CHANNEL = resolveChannel("ga-general");
 
 const EXAMPLES = [
   "Why does my garage outlet lose power when the lights turn off?",
@@ -216,7 +216,7 @@ export default function HomePage() {
                 Learn about Networkers
               </Link>
               <Link className="btn-secondary" href="/extension">
-                Extension (developer preview)
+                Get the extension
               </Link>
             </div>
           </section>

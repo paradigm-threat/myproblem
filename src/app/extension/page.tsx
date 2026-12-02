@@ -4,15 +4,18 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { CONTACT_EMAIL, OG_IMAGE, SITE_URL } from "@/lib/contact";
 
+const CHROME_WEB_STORE_URL =
+  "https://chromewebstore.google.com/detail/clevertree-chat/pbhcpphmeikecencojgnblfkmejfmgol";
+
 export const metadata: Metadata = {
   title: "Clevertree Chat extension",
   description:
-    "Developer preview: Chrome load-unpacked extension for public chat and optional Networker gather. Website room stays available without it.",
+    "Install Clevertree Chat from the Chrome Web Store: side panel room on any site, optional Networker gather. Website room stays available without it.",
   alternates: { canonical: `${SITE_URL}/extension` },
   openGraph: {
     title: "Extension · MyProblem",
     description:
-      "Clevertree Chat Chrome extension — developer preview (load unpacked).",
+      "Clevertree Chat Chrome extension — install from the Chrome Web Store.",
     url: `${SITE_URL}/extension`,
     images: [OG_IMAGE],
   },
@@ -26,15 +29,14 @@ export default function ExtensionPage() {
       </a>
       <SiteHeader />
       <main id="main" className="site marketing">
-        <p className="eyebrow">Experimental · developer preview</p>
+        <p className="eyebrow">Chrome Web Store · Clevertree Chat</p>
         <h1 className="hero-title" style={{ fontSize: "clamp(1.8rem, 4vw, 2.4rem)" }}>
           Clevertree Chat extension
         </h1>
         <p className="section-lead">
           One Chrome extension for public chat (side panel on any site) and
-          optional Networker gather. This is a <strong>developer preview</strong>
-          — install via load unpacked until a store listing ships. The MyProblem
-          website room remains available without the extension.
+          optional Networker gather. Install from the Chrome Web Store. The
+          MyProblem website room remains available without the extension.
         </p>
 
         <h2>What it does</h2>
@@ -54,21 +56,18 @@ export default function ExtensionPage() {
           <li>Never holds the Bunny storage key</li>
         </ul>
 
-        <h2 id="install">Install (load unpacked)</h2>
+        <h2 id="install">Install</h2>
         <ol>
           <li>
-            Download{" "}
-            <a href="/downloads/clevertree-chat-extension.zip">
-              clevertree-chat-extension.zip
+            Open{" "}
+            <a href={CHROME_WEB_STORE_URL} rel="noopener">
+              Clevertree Chat on the Chrome Web Store
             </a>{" "}
-            (same file as{" "}
-            <a href="https://clevertree.chat/extension">clevertree.chat/extension</a>
-            ).
+            and choose <strong>Add to Chrome</strong>.
           </li>
           <li>
-            Chrome → <code>chrome://extensions</code> → Developer mode →{" "}
-            <strong>Load unpacked</strong> → select the unzipped{" "}
-            <code>clevertree-chat-extension</code> folder
+            Pin Clevertree Chat and open the side panel from the toolbar (works
+            on any site; product hosts map to their channel).
           </li>
           <li>
             For Networker gather: Options → enable Networker → open a logged-in
@@ -79,16 +78,16 @@ export default function ExtensionPage() {
         <p className="muted">
           Leave the tab open while gathering. Humans still paste origin replies
           when needed. Guest names mint on first send if you have not chosen a
-          name.
+          name. Contributors can still{" "}
+          <a href="https://clevertree.chat/extension#unpacked">
+            load unpacked
+          </a>{" "}
+          from the Clevertree install guide.
         </p>
 
         <div className="cta-row">
-          <a
-            className="btn-primary"
-            href="/downloads/clevertree-chat-extension.zip"
-            download
-          >
-            Download .zip
+          <a className="btn-primary" href={CHROME_WEB_STORE_URL} rel="noopener">
+            Add to Chrome
           </a>
           <Link className="btn-secondary" href="/networkers">
             About Networkers

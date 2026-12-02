@@ -2531,8 +2531,22 @@
 
     if (!opts.apiBase) opts.apiBase = "https://api.clevertree.chat";
     if (!opts.channel) opts.channel = "#web";
-    /* Restore last joined channel for this site (unless host locks it). */
-    if (opts.lockChannel !== true && opts.restoreChannel !== false) {
+    /* Share / deep links (?c= / ?channel=) always win over last-joined memory. */
+    var channelFromUrl = false;
+    try {
+      var shareParams = new URLSearchParams(
+        typeof location !== "undefined" ? location.search || "" : ""
+      );
+      channelFromUrl = !!(shareParams.get("c") || shareParams.get("channel"));
+    } catch (eShareCh) {
+      channelFromUrl = false;
+    }
+    /* Restore last joined channel for this site (unless host locks it or URL sets c=). */
+    if (
+      opts.lockChannel !== true &&
+      opts.restoreChannel !== false &&
+      !channelFromUrl
+    ) {
       try {
         var lastMap = JSON.parse(
           localStorage.getItem("clevertree.room.lastChannel.v1") || "{}"
@@ -7642,7 +7656,10 @@
      * Uses history.replaceState only — never navigates / refreshes.
      */
     function siRewriteShareUrl(activeId) {
-      if (typeof history === "undefined" || !history.replaceState) return;
+      /* Must use window.history — `history` is the chat log DOM node in this scope. */
+      var winHistory =
+        typeof window !== "undefined" && window.history ? window.history : null;
+      if (!winHistory || typeof winHistory.replaceState !== "function") return;
       var detail =
         activeId && activeId !== "browse"
           ? String(activeId).replace(/^movie:/, "")
@@ -7650,7 +7667,7 @@
       var next = siShareUrlFor(detail);
       if (!next) return;
       try {
-        if (next !== location.href) history.replaceState(null, "", next);
+        if (next !== location.href) winHistory.replaceState(null, "", next);
       } catch (e) {}
     }
 

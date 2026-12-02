@@ -28,7 +28,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/funding", priority: 0.7, freq: "monthly" },
     { path: "/regions/georgia", priority: 0.75, freq: "monthly" },
     { path: "/regions/israel", priority: 0.75, freq: "monthly" },
-    { path: "/c/mp-general", priority: 0.94, freq: "weekly" },
+    { path: "/c/ga-general", priority: 0.94, freq: "weekly" },
     { path: "/c/ga-savannah-cat-rescue", priority: 0.9, freq: "weekly" },
     { path: "/t/garage-ring-power", priority: 0.8, freq: "monthly" },
     { path: "/rules", priority: 0.85, freq: "monthly" },

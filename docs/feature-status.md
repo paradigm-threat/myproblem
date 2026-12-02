@@ -4,12 +4,12 @@ Single source of truth for what is Available, Pilot, Experimental, Planned, or N
 
 | Feature | Status | Notes |
 | --- | --- | --- |
-| Public help room (`#mp-general` on `/`) | **Available** | Free, no account. Conversations are public. |
+| Public help room (`#ga-general` on `/`) | **Available** | Free, no account. Conversations are public. |
 | AI-organized findings (SI panel) | **Available** | Organizes claims and tracked problems; does not vote or pick winners. Consumer copy says “AI”; tech docs may say SI. |
 | Dedicated channel pages (`/c/…`) | **Available** | Allowlisted channels only. |
 | Public example tickets (`/t/…`) | **Pilot** | Curated seeds (e.g. garage ring power). Ephemeral Intake tickets may be `noindex`. |
 | Networker role | **Pilot** | Gather from communities you already visit; batch scrub; no auto-post. |
-| Clevertree Chat Chrome extension | **Experimental** | Developer preview (load unpacked). Website room stays available without it. |
+| Clevertree Chat Chrome extension | **Available** | [Chrome Web Store](https://chromewebstore.google.com/detail/clevertree-chat/pbhcpphmeikecencojgnblfkmejfmgol). Website room stays available without it. |
 | Craft SI boards (e.g. Savannah cat rescue) | **Pilot** | Channel-specific SI markdown + tickets carousel. |
 | Private chat / confidential tickets | **Planned** | Paid lane for privacy + infra/provider cost—not better AI. |
 | Tips / Stripe tipping | **Planned** | Optional support; never required for public help. |

@@ -2,18 +2,18 @@
 
 **Homepage SoT is the public Clevertree / IRC room** — not a tip-mint form.
 
-The homepage embeds `#mp-general` under a short hero (above CleverTree Relay Vision). If the Clevertree Chat extension is present (quiet ping), the site shows an Open stub only — no second page WebSocket. Otherwise the in-page room mounts. No header Chat on `/`; other routes keep header Chat → fullscreen / side panel. Dedicated `/c/[channel]` pages use the same shell. The SI panel lists tracked problems (open first; green check when solved — lamp seed is solved). Design SoT: [`design/myproblem-design/`](../design/myproblem-design/) (Open Commons).
+The homepage embeds `#ga-general` under a short hero (above CleverTree Relay Vision). If the Clevertree Chat extension is present (quiet ping), the site shows an Open stub only — no second page WebSocket. Otherwise the in-page room mounts. No header Chat on `/`; other routes keep header Chat → fullscreen / side panel. Dedicated `/c/[channel]` pages use the same shell. The SI panel lists tracked problems (open first; green check when solved — lamp seed is solved). Design SoT: [`design/myproblem-design/`](../design/myproblem-design/) (Open Commons).
 
 ## Flow (live)
 
-1. Open [`/`](https://myproblem.app/) — the room is on the page (`#room`), or use `/c/mp-general` / `/c/ga-savannah-cat-rescue`.
+1. Open [`/`](https://myproblem.app/) — the room is on the page (`#room`), or use `/c/ga-general` / `/c/ga-savannah-cat-rescue`.
 2. **Talk** in the room composer — that *is* submit.
 3. Media from the room tools (or `?submit=1` overlay on `/c` pages):
-   - Text → `POST /api/chat/post` → Clevertree host → IRC (`#mp-general` by default). Claims enqueue under `queue/claims/` (room = queue; no live SoT git write when `CLEVERTREE_ROOM_QUEUE_ONLY=1`).
+   - Text → `POST /api/chat/post` → Clevertree host → IRC (`#ga-general` by default). Claims enqueue under `queue/claims/` (room = queue; no live SoT git write when `CLEVERTREE_ROOM_QUEUE_ONLY=1`).
    - Speak / video / file → `POST /api/chat-media/upload` or `POST /api/inbox/upload` → Bunny **inbox** `inbox/chat/{source_user}/{object_id}/…` → post CDN URL + `[[mp:media …]]` / `[[mp:inbox id=…]]` into the same channel.
 4. `/submit` **client-redirects** to `/#room` (no `SubmitTicketForm`, no tip UUID).
 
-Allowlist: [`src/lib/chat/channels.ts`](../src/lib/chat/channels.ts). Unknown `/c/…` → `#mp-general`.
+Allowlist: [`src/lib/chat/channels.ts`](../src/lib/chat/channels.ts). Unknown `/c/…` → `#ga-general`.
 
 ## Tickets (batch only)
 
@@ -31,11 +31,11 @@ Batch SI (Phase 1 Cursor / Phase 2 providers) may create or update a tip **only 
 
 See [`progressive-transcription.md`](./progressive-transcription.md) (channel section) · [`providers-ai.md`](./providers-ai.md).
 
-## Demo seed (`#mp-general`)
+## Demo seed (`#ga-general`)
 
 ```bash
-node scripts/seed-mp-general.mjs
-# or: CHAT_API_BASE=https://api.clevertree.chat node scripts/seed-mp-general.mjs
+node scripts/seed-ga-general.mjs
+# or: CHAT_API_BASE=https://api.clevertree.chat node scripts/seed-ga-general.mjs
 ```
 
 Lamp-fix arc (successful demo narrative):
@@ -44,7 +44,7 @@ Lamp-fix arc (successful demo narrative):
 2. **devon** — two-sentence peer tip (same advice as SI: kill power, open via finial/latch, outdoor LED).
 3. **clevertree-si** — `SI batch:` deep dive (safety / open / replace / finish). Full text in the room (clamped + expand); IRC teaser ≤400 chars.
 
-Clear stale `#mp-general` logs on pub1 before a clean reseed when rewriting history.
+Clear stale `#ga-general` logs on pub1 before a clean reseed when rewriting history.
 
 ## Copy
 
