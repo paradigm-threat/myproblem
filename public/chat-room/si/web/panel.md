@@ -1,10 +1,10 @@
 # Clevertree Chat
 
-This is the front door. It is not tied to any region or product.
+This is the front door — the universal finder for other channels on this server. It is not tied to any region or product.
 
 ## Start here
 
-Say hi in the chat and tell the room what you want to **find**, **do**, or **need help with**. A person or the SI will route you to the best channel. The SI organizes and suggests — it does not vote, pick winners, or invent channels.
+Say hi in the chat and tell the room what you want to **find**, **do**, or **need help with**. A person or the SI will route you to the best channel on the network. The SI organizes and suggests — it does not vote, pick winners, or invent channels.
 
 ## Regions on the network
 
@@ -27,6 +27,14 @@ Public help in Hebrew, with its own organizing board. Site: [myproblem.app/il](h
 One chat suggestion, listed here only after SI curation (spam / fraud / scam check). The SI organizes the map — it does not endorse products.
 
 - **[ninite.com](https://ninite.com)** — simple multi-installer for Windows. Recommended by `Quad1d` in `#web`.
+
+## Local weather & map
+
+Week forecast (enable a place if you have not yet) and a sample Israel map for routing demos:
+
+<ct-weather view="week"></ct-weather>
+
+<ct-map size="m" src="https://api.clevertree.chat/fixtures/maps/il-demo.kml"></ct-map>
 
 ## Need a channel that doesn't exist?
 

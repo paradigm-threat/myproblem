@@ -7,3 +7,11 @@
 ## אוספים
 
 בקרוב — עדיין אין אוספים או קבוצות במעקב בישראל. כשקבוצה ראשונה תצטרף, היא תופיע כאן.
+
+## מזג אוויר ומפה
+
+תחזית שבועית לתל אביב ומפת פינים בישראל:
+
+<ct-weather view="week" place="תל אביב" units="metric"></ct-weather>
+
+<ct-map size="m" src="https://api.clevertree.chat/fixtures/maps/il-demo.kml"></ct-map>
