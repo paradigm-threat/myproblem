@@ -1,5 +1,7 @@
 /* MyProblem outbox PWA service worker */
-const SHELL_CACHE = "myproblem-shell-v12";
+/* Bump SHELL_CACHE when chat-room shell assets change (SI Chat fix = chatif1). */
+const SHELL_CACHE = "myproblem-shell-v14";
+const ROOM_ASSET_V = "chatif1";
 const SHELL_URLS = [
   "/",
   "/offline.html",
@@ -9,10 +11,10 @@ const SHELL_URLS = [
   "/icons/android-chrome-192.png",
   "/icons/android-chrome-512.png",
   "/design/ui-kit/icons.svg",
-  "/chat-room/i18n.js",
-  "/chat-room/clevertree-room.js",
-  "/chat-room/clevertree-room.css",
-  "/chat-room/tokens.css",
+  `/chat-room/i18n.js?v=${ROOM_ASSET_V}`,
+  `/chat-room/clevertree-room.js?v=${ROOM_ASSET_V}`,
+  `/chat-room/clevertree-room.css?v=${ROOM_ASSET_V}`,
+  `/chat-room/tokens.css?v=${ROOM_ASSET_V}`,
 ];
 
 self.addEventListener("install", (event) => {
