@@ -2512,7 +2512,11 @@ html[data-theme="dark"] .theme-art-dark {
 .kit-concept-art figcaption {
   margin-top: 0.5rem;
   font-size: 0.75rem;
-  color: var(--mp-muted, #465d63);
+  color: var(--text-secondary, var(--muted));
+}
+.site section p > a[href] {
+  text-decoration: underline;
+  text-underline-offset: 0.12em;
 }
 .kit-room {
   padding-bottom: 1.5rem;
@@ -2556,7 +2560,7 @@ html[data-theme="dark"] .theme-art-dark {
   padding: 0.5rem 0;
 }
 .kit-faq details p {
-  color: var(--mp-muted, #465d63);
+  color: var(--text-secondary, var(--muted));
   padding: 0 0.5rem 0.25rem 1rem;
 }
 @media (max-width: 900px) {

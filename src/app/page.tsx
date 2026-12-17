@@ -338,8 +338,8 @@ export default function HomePage() {
               <ThemeArt
                 base="/businesses"
                 alt="Local business answering community questions"
-                width={1024}
-                height={512}
+                width={1280}
+                height={720}
               />
             </figure>
             <div className="cta-row">
