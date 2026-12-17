@@ -15,10 +15,10 @@ export const TICKET_TRAINING_NOTICE =
 
 /** Shared social preview — subpages must set openGraph.images or Next omits og:image. */
 export const OG_IMAGE = {
-  url: "/og.jpg",
-  width: 1024,
-  height: 576,
-  alt: "MyProblem — turn any problem into a solution",
+  url: "/og-social.png",
+  width: 1200,
+  height: 630,
+  alt: "MyProblem: free public help, shared local knowledge and volunteer Networkers",
 } as const;
 /** Public Relay splash. GitLab clevertree/relay is private/archived. */
 export const RELAY_URL = "https://relaygateway.net/info";

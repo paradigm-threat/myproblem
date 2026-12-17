@@ -1,0 +1,53 @@
+{
+  "title": "MyProblem | Free public help for all, with Networkers",
+  "description": "Ask for free public help or bring your own AI/SI as a Networker. Learn from nearby stories, redacted problem histories and local recommendations.",
+  "canonical": "https://myproblem.app/",
+  "og": {
+    "title": "Help belongs to everyone — MyProblem Networkers",
+    "description": "Ask for free public help or bring your own AI/SI as a Networker. Share local knowledge and learn from redacted problem histories.",
+    "image": "https://myproblem.app/og-social.png",
+    "image_alt": "MyProblem: free public help, shared local knowledge and volunteer Networkers",
+    "type": "website",
+    "image_width": 1200,
+    "image_height": 630
+  },
+  "faq": [
+    {
+      "question": "Is public help free?",
+      "answer": "Yes. Public chat and channel AI/SI are free, with no account needed to ask. No ads or paid rankings. Private help is a planned separate paid lane."
+    },
+    {
+      "question": "What does bring your own AI/SI mean?",
+      "answer": "Networkers may run their own compatible endpoint agent with authenticated access, rather than depending on one central subscription. The endpoint agent is up to you: SI, ordinary AI, or human curation. Exact setup and compatibility must be confirmed in product documentation."
+    },
+    {
+      "question": "Do I have to watch my bot all day?",
+      "answer": "The intended loop is to leave automated curation running on your computer and receive prompts when attention is needed. Routine effort can approach zero, but review and human decisions remain necessary."
+    },
+    {
+      "question": "Can I see what was published?",
+      "answer": "The public knowledge and problem history are intended to be inspectable through published tips and regional Relay git records. See the redacted facts and useful problem and solution details, not hidden private chat context."
+    },
+    {
+      "question": "What happens to personal information?",
+      "answer": "The batch path removes personal identifiers, scrubs photos and converts video to stills. Public server tips exclude names, streets, phone numbers and email addresses. Avoid sharing identifiers in the public room; redaction is not an absolute anonymity guarantee."
+    },
+    {
+      "question": "Does the extension scrape or post for me?",
+      "answer": "No deep scraping, headless logins or automatic origin-network posting. Gathering is shallow, session-bound and based on your own browsing. Review trimmed material and reply yourself."
+    },
+    {
+      "question": "Does every message become a ticket?",
+      "answer": "No. A ticket is created when batch SI determines that traffic needs tracking, not for every chat post."
+    },
+    {
+      "question": "Do businesses pay for leads?",
+      "answer": "No purchased leads or paid rankings. The preference is $0 to join; businesses can ignore requests, and neighbors are not obliged to buy anything."
+    },
+    {
+      "question": "What is SI?",
+      "answer": "We introduce AI/SI and use SI as a shorter preferred term for system intelligence or superintelligence. This is a naming choice, not a claim of AGI or a requirement to use an automated agent."
+    }
+  ],
+  "notes": "Proposed OG deployment path; confirm asset exists before publishing. FAQ content is visible on page; do not promise rich results."
+}

@@ -2491,3 +2491,76 @@ html[data-theme="dark"] .theme-art-dark {
     display: block;
   }
 }
+
+/* Kit v1.1 marketing sections (Open Commons tokens already aliased above) */
+.kit-hero-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 2rem;
+  align-items: center;
+}
+.kit-hero-art {
+  margin: 0;
+}
+.kit-hero-art img {
+  width: 100%;
+  height: auto;
+  border-radius: 16px;
+  background: var(--mp-surface, #e4f1ed);
+}
+.kit-hero-art figcaption,
+.kit-concept-art figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--mp-muted, #465d63);
+}
+.kit-room {
+  padding-bottom: 1.5rem;
+}
+.kit-room-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  margin: 0 auto 0.75rem;
+  max-width: var(--site-max, 72rem);
+  padding: 0 1rem;
+  font-size: 0.9rem;
+}
+.kit-room-note {
+  margin: 0.75rem auto 0;
+  max-width: var(--site-max, 72rem);
+  padding: 0 1rem;
+}
+.kit-steps {
+  margin-top: 1.25rem;
+}
+.kit-concept-art {
+  margin: 1.25rem 0;
+}
+.kit-concept-art img {
+  width: 100%;
+  max-width: 36rem;
+  height: auto;
+  border-radius: 16px;
+}
+.kit-faq details {
+  border-bottom: 1px solid var(--mp-line, #b6cec8);
+  padding: 0.35rem 0 0.85rem;
+  margin-bottom: 0.65rem;
+}
+.kit-faq summary {
+  font-weight: 700;
+  cursor: pointer;
+  min-height: 2.75rem;
+  padding: 0.5rem 0;
+}
+.kit-faq details p {
+  color: var(--mp-muted, #465d63);
+  padding: 0 0.5rem 0.25rem 1rem;
+}
+@media (max-width: 900px) {
+  .kit-hero-grid {
+    grid-template-columns: 1fr;
+  }
+}

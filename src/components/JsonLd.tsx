@@ -24,7 +24,7 @@ export function JsonLd() {
           "https://clevertree.chat",
         ],
         description:
-          "Free public community help with AI-organized findings. Operated by Clevertree LLC (Georgia). Public help stays free; private help is planned.",
+          "Free public community help with Networkers bringing their own AI/SI. Operated by Clevertree LLC (Georgia). Public help stays free; private help is planned.",
       },
       {
         "@type": "WebSite",
@@ -32,7 +32,7 @@ export function JsonLd() {
         url: SITE_URL,
         name: "MyProblem",
         description:
-          "Ask for help, share advice, and discover AI-organized solutions. No account required.",
+          "Ask for free public help or bring your own AI/SI as a Networker. No account required.",
         publisher: { "@id": `${SITE_URL}/#organization` },
         inLanguage: "en-US",
       },
@@ -40,12 +40,12 @@ export function JsonLd() {
         "@type": "WebPage",
         "@id": `${SITE_URL}/#webpage`,
         url: SITE_URL,
-        name: "MyProblem | Free Community Help & AI Problem Solving",
+        name: "MyProblem | Free public help for all, with Networkers",
         description:
-          "Get free help with everyday problems. Ask a public community, share advice, and discover AI-organized solutions.",
+          "Ask for free public help or bring your own AI/SI as a Networker. Learn from nearby stories and redacted problem histories.",
         isPartOf: { "@id": `${SITE_URL}/#website` },
         about: { "@id": `${SITE_URL}/#organization` },
-        primaryImageOfPage: `${SITE_URL}/og.jpg`,
+        primaryImageOfPage: `${SITE_URL}/og-social.png`,
       },
       {
         "@type": "WebPage",

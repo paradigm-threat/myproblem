@@ -40,11 +40,11 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "MyProblem | Free Community Help & AI Problem Solving",
+    default: "MyProblem | Free public help for all, with Networkers",
     template: "%s · MyProblem",
   },
   description:
-    "Get free help with everyday problems. Ask a public community, share advice, and discover AI-organized solutions. No account required. Georgia and Israel pilots.",
+    "Ask for free public help or bring your own AI/SI as a Networker. Learn from nearby stories, redacted problem histories and local recommendations. Georgia and Israel pilots.",
   applicationName: "MyProblem",
   category: "technology",
   manifest: "/manifest.webmanifest",
@@ -76,9 +76,9 @@ export const metadata: Metadata = {
     shortcut: ["/favicon.ico"],
   },
   openGraph: {
-    title: "MyProblem — Public help, free",
+    title: "Help belongs to everyone — MyProblem Networkers",
     description:
-      "Ask in #ga-general. Public chat and AI stay free. Simple Max interface principle. Private chat is the paid lane.",
+      "Ask for free public help or bring your own AI/SI as a Networker. Share local knowledge and learn from redacted problem histories.",
     url: SITE_URL,
     siteName: "MyProblem",
     locale: "en_US",
@@ -87,9 +87,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "MyProblem — Public help, free",
+    title: "Help belongs to everyone — MyProblem Networkers",
     description:
-      "Ask in #ga-general. Public chat and AI stay free. Private chat is the paid lane.",
+      "Ask for free public help or bring your own AI/SI as a Networker. Share local knowledge and learn from redacted problem histories.",
     images: [OG_IMAGE.url],
   },
   appleWebApp: {

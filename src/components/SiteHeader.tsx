@@ -19,13 +19,13 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 
 type NavItem = { href: string; label: string; sectionId?: string };
 
-/** Homepage hash tabs — consumer labels. */
+/** Homepage hash tabs — consumer labels (kit v1.1 IA). */
 const HOME_TABS: NavItem[] = [
-  { href: "/#room", label: "Get help", sectionId: "room" },
-  { href: "/#explore", label: "Explore", sectionId: "explore" },
+  { href: "/#room", label: "Ask", sectionId: "room" },
   { href: "/#networkers", label: "Networkers", sectionId: "networkers" },
+  { href: "/#transparency", label: "Knowledge", sectionId: "transparency" },
   { href: "/#businesses", label: "Businesses", sectionId: "businesses" },
-  { href: "/#about", label: "About", sectionId: "about" },
+  { href: "/#faq", label: "FAQ", sectionId: "faq" },
 ];
 
 /** Hebrew home (/il) hash tabs. */
@@ -39,11 +39,11 @@ const HE_TABS: NavItem[] = [
 
 /** Off-home: same labels, dedicated landings where they exist. */
 const OFFHOME_LINKS: NavItem[] = [
-  { href: "/#room", label: "Get help" },
-  { href: "/how-it-works", label: "Explore" },
+  { href: "/#room", label: "Ask" },
   { href: "/networkers", label: "Networkers" },
+  { href: "/knowledge", label: "Knowledge" },
   { href: "/businesses", label: "Businesses" },
-  { href: "/about", label: "About" },
+  { href: "/#faq", label: "FAQ" },
 ];
 
 const SPY_OFFSET_PX = 96;
