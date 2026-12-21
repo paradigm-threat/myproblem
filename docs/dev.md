@@ -101,3 +101,11 @@ Helping is welcome :)
 - [`fixit-and-repair.md`](./fixit-and-repair.md) — public repair tickets
 - [`clevertree-chat.md`](./clevertree-chat.md) — chat + solution routes
 - [`topical-repos.md`](./topical-repos.md) — progressive topics; no unorganized
+
+## MyProblem MCP
+
+The canonical product endpoint is `https://intake.myproblem.app/mcp`. The website’s `https://myproblem.app/api/mcp` route is a same-origin alias. Intake owns both authorization and ticket writes. GitLab owns the [MyProblem app](https://gitlab.com/clevertree/myproblem) and the [Intake worker](https://gitlab.com/clevertree/myproblem-tickets).
+
+- Anonymous clients can discover tools and call `list_public_posts`. It returns redacted board summaries with no ticket UUID, claim, or unpublished evidence.
+- Batch operators pair the `myproblem-ticket-write` service with Relay, approve it on Android, and use that bearer with `create_draft_ticket`. Include a stable request UUID, region, title, and description. The worker returns a receipt for one private draft and does not publish it.
+- The alias becomes usable once the Intake worker and the real regional Git worktrees are deployed on `pub1`.
