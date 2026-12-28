@@ -39,7 +39,7 @@ Homepage SoT is the public IRC room (`#ga-general` by default; collection rooms 
 
 ### Revenue
 
-Public chat and channel AI stay free. Private chat is the paid lane that funds capacity. Seek tax-deductible donations (educational public-utility framing—do not claim 501(c)(3) status until the entity exists). Do not tip-push on the homepage.
+Public chat and channel AI stay free. Private chat is a proposed paid lane for hosted inference and operating costs; billing is not live. Do not seek tax-deductible donations while Clevertree LLC operates the project. Do not claim 501(c)(3) status. Do not tip-push on the homepage. Canonical nonprofit plan: QuizGate `docs/501C3_PLAN.md`.
 
 ## Safety posture
 

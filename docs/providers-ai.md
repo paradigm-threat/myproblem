@@ -108,7 +108,7 @@ Realtime path stays stills (+ audio on APK); no live server video analysis.
 
 ## Cost publicity + donations
 
-Relay Network is SI-driven and free to use. Donations / voluntary tips keep **servers** and **metered AI** running. We **publish what requests cost**. Tips are voluntary. A future educational 501(c)(3) may fund free public AI separately from Clevertree LLC products ([QuizGate 501C3 plan](../../tablet/quizgate/docs/501C3_PLAN.md)).
+Relay Network is SI-driven and free to use. Voluntary tips, if offered, are not tax-deductible charitable gifts while Clevertree LLC operates the project. We **publish what requests cost**. A future umbrella nonprofit may later fund free public AI; that organization is not formed ([umbrella nonprofit roadmap](../../tablet/quizgate/docs/501C3_PLAN.md)). MyProblem public services stay free at the point of public use. Proposed private hosted-inference fees are separate and not live.
 
 ---
 

@@ -29,7 +29,7 @@ CTA system: Ask for help → #room; Help as a Networker → #networkers → /net
 | Private lane | Planned; funds privacy and infrastructure | Better-AI paywall or gating public help |
 | Guy in the chair | Cultural shorthand and essay credit | Product role in Options/IRC/extension |
 | AI/SI | AI/SI first; SI thereafter; endpoint agent up to you | AGI required or surveillance |
-| Legal | Clevertree LLC ships today; nonprofit intent | Recognized nonprofit, deductible gifts |
+| Legal | Clevertree LLC ships today; umbrella nonprofit is a goal; public room free; private fees proposed | Recognized nonprofit, deductible gifts, live private billing |
 | Pilots | Georgia and Israel | Universal geographic coverage |
 
 ## Glossary

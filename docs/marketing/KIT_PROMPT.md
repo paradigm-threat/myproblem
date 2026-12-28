@@ -14,7 +14,7 @@ NON‑NEGOTIABLES
 2. Preserve the homepage public help room as a real product surface (inline `#ga-general` / Ask for help). Marketing may wrap and reorder around it, but do not replace the live room with a fake chat mock as if it were the product.
 3. Product role name is **Networker**. “Guy in the chair” is allowed as promotional / cultural shorthand (Ned Leeds / Rev. Will Nicholas essay) — never as the Options / IRC / extension label.
 4. Public help stays free; no tip-push on the homepage; no ads; no paid rankings; no artificial feature gates on the public path (Simple Max).
-5. Honesty: Clevertree LLC ships today; nonprofit / public-utility framing is intent — do NOT claim a filed 501(c)(3) or tax-deductible gifts.
+5. Honesty: Clevertree LLC ships today; one umbrella nonprofit is a goal — do NOT claim a filed 501(c)(3) or tax-deductible gifts. Public MyProblem stays free; private hosted-inference fees are proposed, not live.
 6. Terminology: introduce as **AI/SI**; prefer **SI** when a shorter term is needed. **The endpoint agent is up to you** — SI, ordinary AI, or human Networker effort. Align with QuizGate/Clevertree language.
 7. Safety: no deep scraping, no headless logins, no bot behavior that platforms hunt. Extension gather is shallow, session-bound, human-browsing. Never auto-post to origin social networks.
 8. Brand spelling: company Clevertree (never CleverTree). Product MyProblem. Prefer SI in product language; AI fine in accessible explanations.
