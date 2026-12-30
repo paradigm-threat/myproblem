@@ -14,6 +14,9 @@ const nextConfig: NextConfig = {
     },
   },
   poweredByHeader: false,
+  async rewrites() {
+    return [{ source: "/api/mcp", destination: "https://intake.myproblem.app/mcp" }];
+  },
   async headers() {
     return [
       {
