@@ -8002,7 +8002,6 @@
       try {
         if (hosts.indexOf(location.hostname) >= 0) return location.origin;
       } catch (e) {}
-      if (ch === "#flashback") return "https://flashbackrepository.org";
       if (
         ch === "#ga-savannah-cat-rescue" ||
         ch === "#ga-general" ||
